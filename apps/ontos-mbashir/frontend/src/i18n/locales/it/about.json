@@ -1,0 +1,95 @@
+{
+  "title": "Informazioni su {{appName}}",
+  "intro": "Questa applicazione viene eseguita come Databricks App e fornisce Unity Catalog e servizi correlati incentrati sulla gestione dei metadati, governance e strumenti operativi.",
+  "version": "Versione",
+  "runningSince": "In esecuzione da",
+  "loading": "Caricamento...",
+  "unavailable": "Non disponibile",
+  "coreFeatures": "Funzionalità principali",
+  "noFeatures": "Nessuna funzionalità disponibile per le anteprime delle funzionalità selezionate.",
+  "techStack": "Stack tecnologico",
+  "stack": {
+    "frontend": {
+      "title": "Frontend",
+      "desc": "React, TypeScript, Shadcn UI, Tailwind CSS, Vite"
+    },
+    "backend": {
+      "title": "Backend",
+      "desc": "Python, FastAPI"
+    },
+    "database": {
+      "title": "Database",
+      "desc": "PostgreSQL"
+    },
+    "platform": {
+      "title": "Piattaforma",
+      "desc": "Databricks Apps"
+    }
+  },
+  "userGuide": {
+    "title": "Guida utente",
+    "tableOfContents": "Indice",
+    "loadError": "Impossibile caricare la guida utente: {{statusText}}",
+    "loadErrorGeneric": "Impossibile caricare la guida utente"
+  },
+  "learnMore": "Contribuisci e scopri di più",
+  "cta": {
+    "github": "Visualizza su GitHub",
+    "docs": "Leggi la documentazione"
+  },
+  "details": {
+    "data-domains": [
+      "• Definisci e gestisci domini di dati, sottodomini e strutture di proprietà.",
+      "• Visualizza le relazioni tra domini e prodotti di dati dipendenti.",
+      "• Assegna asset e prodotti ai domini per una responsabilità più chiara.",
+      "• Segue il BITOL Open Data Domain Standard (ODDS)."
+    ],
+    "data-contracts": [
+      "• Struttura i prodotti di dati con metadati tecnici basati sull'Open Data Contract Standard (ODCS).",
+      "• Validazione dello schema, controlli di qualità, verifica del controllo degli accessi, visualizzazione di dati di esempio.",
+      "• I contratti possono essere basati su testo (ad es. JSON/YAML); supporta lo schema JSON BITOL ODCS."
+    ],
+    "data-products": [
+      "• Raggruppa asset Databricks (tabelle, viste, funzioni, modelli, dashboard, job, notebook).",
+      "• Usa tag (ad es. data-product-name, data-product-domain)."
+    ],
+    "business-glossary": [
+      "• Glossari gerarchici per unità organizzativa (azienda, LOB, reparto, team, progetto).",
+      "• Uniti dal basso verso l'alto per gli utenti, consentendo sovrascritture.",
+      "• I termini hanno tag, descrizioni in markdown, stato del ciclo di vita e asset assegnati."
+    ],
+    "master-data": [
+      "• Si integra con Zingg.ai per le funzionalità MDM."
+    ],
+    "compliance": [
+      "• Definisci e verifica le regole di conformità.",
+      "• Calcola un punteggio di conformità complessivo."
+    ],
+    "estate-manager": [
+      "• Vista centralizzata di più workspace.",
+      "• Monitora l'utilizzo delle risorse e i costi.",
+      "• Gestisci le configurazioni tra i vari estate."
+    ],
+    "security": [
+      "• Abilita funzionalità di sicurezza avanzate (ad es. privacy differenziale) sugli asset."
+    ],
+    "entitlements": [
+      "• Definisci persona riutilizzabili (ad es. Analista, Ingegnere).",
+      "• Assegna le persona ai gruppi Databricks.",
+      "• Semplifica la gestione dei privilegi su larga scala."
+    ],
+    "entitlements-sync": [
+      "• Mantieni gli entitlement allineati con i sistemi esterni (ad es. IDP).",
+      "• Rileva e risolvi i conflitti di sincronizzazione.",
+      "• Mantieni i log di audit di tutte le modifiche."
+    ],
+    "catalog-commander": [
+      "• Explorer a doppio riquadro ispirato a Norton Commander per gestire gli asset del catalogo.",
+      "• Copia/sposta tabelle e schemi con facilità."
+    ],
+    "data-asset-reviews": [
+      "• Flusso di lavoro per la revisione e l'approvazione degli asset (tabelle, viste, funzioni).",
+      "• Include notifiche per revisori e richiedenti."
+    ]
+  }
+}

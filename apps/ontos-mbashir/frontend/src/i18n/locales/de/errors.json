@@ -1,0 +1,37 @@
+{
+  "notFound": {
+    "title": "404 - Seite nicht gefunden",
+    "message": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
+    "backHome": "Zur Startseite"
+  },
+  "unauthorized": {
+    "title": "401 - Nicht autorisiert",
+    "message": "Sie haben keine Berechtigung, auf diese Ressource zuzugreifen.",
+    "login": "Anmelden"
+  },
+  "forbidden": {
+    "title": "403 - Verboten",
+    "message": "Sie haben nicht die erforderlichen Berechtigungen, um auf diese Seite zuzugreifen.",
+    "contact": "Wenden Sie sich an Ihren Administrator für den Zugriff."
+  },
+  "serverError": {
+    "title": "500 - Serverfehler",
+    "message": "Auf unserer Seite ist etwas schief gelaufen. Bitte versuchen Sie es später erneut.",
+    "retry": "Erneut versuchen"
+  },
+  "generic": {
+    "title": "Fehler",
+    "message": "Ein unerwarteter Fehler ist aufgetreten.",
+    "retry": "Erneut versuchen"
+  },
+  "assetAccess": {
+    "readDenied": "Sie haben keinen Zugriff auf dieses Asset. Zum Anzeigen benötigen Sie Lese-/Schreibzugriff auf Assets oder Zugriff auf ein Datenprodukt, zu dem es gehört.",
+    "writeDenied": "Zum Ändern der Notizen, Links, Dokumente und Kosten eines Assets benötigen Sie Lese-/Schreibzugriff auf Assets.",
+    "notFound": "Asset '{{assetId}}' nicht gefunden."
+  },
+  "internalError": "Ein unerwarteter Fehler ist aufgetreten. Die Details stehen im Serverprotokoll (Fehler-ID {{errorId}}).",
+  "userTokenRequired": "Diese Anfrage benötigt Ihr Databricks-Zugriffstoken, es wurde aber keines empfangen. Laden Sie die Seite neu; wenn das Problem bleibt, bitten Sie einen Administrator, die Benutzerautorisierung für die App zu aktivieren.",
+  "subscription": {
+    "productNotSubscribable": "'{{productName}}' kann nicht abonniert werden: Der Status ist '{{status}}'. Nur aktive Produkte nehmen neue Abonnements an."
+  }
+}

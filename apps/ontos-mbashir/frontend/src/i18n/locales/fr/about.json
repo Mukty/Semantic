@@ -1,0 +1,95 @@
+{
+  "title": "À propos d'{{appName}}",
+  "intro": "Cette application fonctionne comme une application Databricks et fournit Unity Catalog ainsi que des services connexes axés sur la gestion des métadonnées, la gouvernance et les outils opérationnels.",
+  "version": "Version",
+  "runningSince": "En cours d'exécution depuis",
+  "loading": "Chargement...",
+  "unavailable": "Non disponible",
+  "coreFeatures": "Fonctionnalités principales",
+  "noFeatures": "Aucune fonctionnalité disponible pour les aperçus de fonctionnalités sélectionnés.",
+  "techStack": "Stack technologique",
+  "stack": {
+    "frontend": {
+      "title": "Frontend",
+      "desc": "React, TypeScript, Shadcn UI, Tailwind CSS, Vite"
+    },
+    "backend": {
+      "title": "Backend",
+      "desc": "Python, FastAPI"
+    },
+    "database": {
+      "title": "Base de données",
+      "desc": "PostgreSQL"
+    },
+    "platform": {
+      "title": "Plateforme",
+      "desc": "Databricks Apps"
+    }
+  },
+  "userGuide": {
+    "title": "Guide de l'utilisateur",
+    "tableOfContents": "Table des matières",
+    "loadError": "Échec du chargement du guide de l'utilisateur : {{statusText}}",
+    "loadErrorGeneric": "Échec du chargement du guide de l'utilisateur"
+  },
+  "learnMore": "Contribuer et en savoir plus",
+  "cta": {
+    "github": "Voir sur GitHub",
+    "docs": "Lire la documentation"
+  },
+  "details": {
+    "data-domains": [
+      "• Définir et gérer les domaines de données, sous-domaines et structures de propriété.",
+      "• Visualiser les relations entre les domaines et les produits de données dépendants.",
+      "• Attribuer des actifs et des produits aux domaines pour une responsabilité plus claire.",
+      "• Suit le BITOL Open Data Domain Standard (ODDS)."
+    ],
+    "data-contracts": [
+      "• Instrumenter les produits de données avec des métadonnées techniques basées sur l'Open Data Contract Standard (ODCS).",
+      "• Validation de schéma, contrôles de qualité, vérification du contrôle d'accès, affichage d'échantillons de données.",
+      "• Les contrats peuvent être basés sur du texte (p. ex., JSON/YAML) ; prend en charge le schéma JSON BITOL ODCS."
+    ],
+    "data-products": [
+      "• Regrouper les actifs Databricks (tables, vues, fonctions, modèles, tableaux de bord, jobs, notebooks).",
+      "• Utiliser des tags (p. ex., data-product-name, data-product-domain)."
+    ],
+    "business-glossary": [
+      "• Glossaires hiérarchiques par unité organisationnelle (entreprise, LOB, département, équipe, projet).",
+      "• Fusionnés de bas en haut pour les utilisateurs, permettant des remplacements.",
+      "• Les termes possèdent des tags, des descriptions markdown, un statut de cycle de vie et des actifs attribués."
+    ],
+    "master-data": [
+      "• S'intègre à Zingg.ai pour les capacités MDM."
+    ],
+    "compliance": [
+      "• Définir et vérifier les règles de conformité.",
+      "• Calculer un score de conformité global."
+    ],
+    "estate-manager": [
+      "• Vue centralisée de plusieurs espaces de travail.",
+      "• Surveiller l'utilisation des ressources et les coûts.",
+      "• Gérer les configurations sur l'ensemble des estates."
+    ],
+    "security": [
+      "• Activer des fonctionnalités de sécurité avancées (p. ex., confidentialité différentielle) sur les actifs."
+    ],
+    "entitlements": [
+      "• Définir des personas réutilisables (p. ex., Analyste, Ingénieur).",
+      "• Attribuer des personas à des groupes Databricks.",
+      "• Simplifier la gestion des privilèges à grande échelle."
+    ],
+    "entitlements-sync": [
+      "• Maintenir les entitlements alignés avec les systèmes externes (p. ex., IDP).",
+      "• Détecter et résoudre les conflits de synchronisation.",
+      "• Tenir des journaux d'audit de toutes les modifications."
+    ],
+    "catalog-commander": [
+      "• Explorateur à deux volets inspiré de Norton Commander pour gérer les actifs du catalogue.",
+      "• Copier/déplacer facilement les tables et les schémas."
+    ],
+    "data-asset-reviews": [
+      "• Flux de travail pour examiner et approuver les actifs (tables, vues, fonctions).",
+      "• Inclut des notifications pour les relecteurs et les demandeurs."
+    ]
+  }
+}

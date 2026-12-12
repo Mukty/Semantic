@@ -1,0 +1,406 @@
+{
+  "title": "Bienvenido a {{appName}}",
+  "tagline": "Gestiona glosario de negocio, contratos de datos, productos de datos, personas y más",
+  "essentials": {
+    "tagline": "Encuentra, entiende y confía en tus datos; luego publica y mantén lo que es tuyo.",
+    "consumer": {
+      "title": "Usar datos",
+      "description": "Empieza por las tablas que tu equipo ya tiene en Unity Catalog."
+    },
+    "producer": {
+      "title": "Compartir datos",
+      "description": "Documenta los activos que posees y haz que los revisen."
+    },
+    "find": {
+      "title": "Encontrar",
+      "description": "Busca activos y conceptos, o explora el catálogo.",
+      "placeholder": "Busca tablas, activos y términos del glosario...",
+      "browseCatalog": "Explorar el Data Catalog"
+    },
+    "understand": {
+      "title": "Entender",
+      "description": "Mira qué es un activo y qué significan sus términos.",
+      "assets": "Activos",
+      "assetsDescription": "Tablas, vistas y otros activos con sus metadatos."
+    },
+    "trust": {
+      "title": "Confiar",
+      "description": "Estado de revisión de los activos y dónde están hoy los datos.",
+      "empty": "Todavía no se ha revisado ningún activo.",
+      "openReviews": "Abrir Revisiones de Activos"
+    },
+    "publish": {
+      "title": "Publicar",
+      "description": "Tus activos que aún no tienen documentación o revisión.",
+      "noAssets": "Todavía no posees ningún activo.",
+      "allDone": "Todos tus activos están documentados y tienen una solicitud de revisión.",
+      "noGapsLoaded": "No hay carencias en los activos cargados hasta ahora.",
+      "noDescription": "Sin descripción",
+      "noReview": "Sin solicitud de revisión",
+      "more": "Mostrando {{shown}} de tus {{total}} activos.",
+      "loadMore": "Cargar más",
+      "pageSize": "Por página",
+      "requestReview": "Solicitar una revisión"
+    },
+    "maturity": {
+      "title": "Tablas por debajo del primer nivel",
+      "description": "Tus tablas y vistas cuya última evaluación de madurez no alcanzó ningún nivel.",
+      "empty": "Ninguna de tus tablas evaluadas está por debajo del primer nivel.",
+      "more": "Mostrando {{shown}} de {{total}}.",
+      "error": "No se pudieron cargar tus tablas por debajo del primer nivel."
+    },
+    "maintain": {
+      "title": "Mantener",
+      "description": "Tus solicitudes y revisiones abiertas.",
+      "myRequests": "Mis solicitudes pendientes ({{count}})",
+      "noRequests": "No hay solicitudes pendientes.",
+      "openMyRequests": "Abrir Mis Solicitudes",
+      "myReviews": "Mis revisiones de activos abiertas ({{count}})",
+      "noReviews": "No hay revisiones de activos abiertas."
+    },
+    "notices": {
+      "reviewsTruncated": "Solo se leen las {{count}} solicitudes de revisión creadas más recientemente, por lo que estos recuentos y carencias pueden estar incompletos.",
+      "loadError": "No se pudieron cargar estos datos.",
+      "retry": "Reintentar"
+    }
+  },
+  "search": {
+    "placeholder": "Buscar productos de datos, términos de glosario, contratos..."
+  },
+  "overview": {
+    "title": "Resumen",
+    "loading": "Cargando...",
+    "noData": "No hay datos de resumen disponibles para las vistas previas de funciones seleccionadas o tus permisos.",
+    "error": "Error",
+    "tiles": {
+      "compliance": {
+        "title": "Cumplimiento",
+        "description": "Puntuación de cumplimiento actual",
+        "notAvailable": "N/D"
+      },
+      "dataContracts": {
+        "title": "Contratos de datos",
+        "description": "Contratos activos"
+      },
+      "dataProducts": {
+        "title": "Productos de datos",
+        "description": "Total de productos de datos"
+      },
+      "semanticModels": {
+        "title": "Navegador de conceptos",
+        "description": "Modelos / Términos"
+      },
+      "estates": {
+        "title": "Estates",
+        "description": "No hay estates configurados",
+        "lastSync": "Última sincronización: {{date}} ({{status}})",
+        "syncStatus": {
+          "success": "éxito",
+          "failed": "fallido",
+          "in_progress": "en curso",
+          "unknown": "desconocido"
+        }
+      }
+    }
+  },
+  "complianceTrend": {
+    "title": "Tendencia de cumplimiento",
+    "period": "Últimos 30 días",
+    "loading": "Cargando datos de cumplimiento...",
+    "error": "Error al cargar datos de tendencia: {{error}}",
+    "noData": "No hay datos de cumplimiento disponibles para el período seleccionado.",
+    "chartLabel": "Puntuación de cumplimiento"
+  },
+  "noAccess": {
+    "message": "Actualmente no tienes un rol específico asignado.",
+    "action": "Para acceder a las funciones, por favor",
+    "link": "solicita acceso a un rol",
+    "contactAdmin": "Por favor contacta a un administrador para solicitar acceso a la aplicación."
+  },
+  "requestRoleSection": {
+    "title": "Roles",
+    "cardTitle": "Roles Disponibles",
+    "description": "Actualmente no tienes roles de aplicación asignados. Selecciona un rol abajo para solicitar acceso y comenzar.",
+    "info": "Después de enviar una solicitud, un administrador la revisará y serás notificado de la decisión a través de la campana de notificaciones.",
+    "noDescription": "Sin descripción disponible",
+    "requestAccess": "Solicitar Acceso",
+    "moreRoles": "Y {{count}} roles más disponibles..."
+  },
+  "myActions": {
+    "title": "Mis acciones",
+    "approvals": "Aprobaciones"
+  },
+  "approvalOverdue": {
+    "badge": "Vencida",
+    "hint": "Espera más allá de su plazo; se recordó a los aprobadores y al solicitante."
+  },
+  "quickActions": {
+    "title": "Acciones rápidas",
+    "loading": "Cargando...",
+    "noActions": "No hay acciones disponibles.",
+    "actions": {
+      "browseProducts": "Explorar productos de datos",
+      "browseGlossary": "Explorar glosario de negocio",
+      "createProduct": "Crear producto de datos",
+      "defineContract": "Definir contrato de datos",
+      "reviewAssets": "Revisar activos de datos",
+      "manageEntitlements": "Gestionar derechos",
+      "catalogCommander": "Catalog Commander",
+      "settings": "Configuración"
+    }
+  },
+  "recentActivity": {
+    "title": "Actividad reciente",
+    "loading": "Cargando actividad reciente...",
+    "error": "Error al cargar la actividad reciente",
+    "noActivity": "No hay actividad reciente.",
+    "entityLabel": "Entidad:",
+    "actionLabel": "Acción:",
+    "userLabel": "Usuario:",
+    "timeLabel": "Hora:",
+    "iriLabel": "Iri:",
+    "linkIdLabel": "ID de enlace:",
+    "openButton": "Abrir",
+    "openDetails": "Abrir detalles",
+    "noDetails": "No hay detalles disponibles",
+    "by": "por",
+    "at": "a las"
+  },
+  "discoverySection": {
+    "title": "Descubrimiento",
+    "dataDomains": "Dominios de datos",
+    "exactMatchOnly": "Solo coincidencias exactas",
+    "allDomains": "Todos los dominios",
+    "clearFilter": "Limpiar filtro de dominio",
+    "selectDomain": "Selecciona un dominio para ver su jerarquía y filtrar productos.",
+    "popularProducts": "Productos de datos populares",
+    "loading": "Cargando productos...",
+    "error": "Error al cargar productos de datos",
+    "noProducts": "No se encontraron productos de datos.",
+    "domain": "Dominio",
+    "owner": "Propietario",
+    "unknown": "Desconocido",
+    "status": "N/D",
+    "untitled": "Sin título",
+    "info": "Info",
+    "manage": "Gestionar",
+    "mySubscriptions": "Mis suscripciones",
+    "subscribe": "Suscribirse",
+    "subscribed": "Suscrito",
+    "unknownProduct": "Producto desconocido",
+    "viewAllSubscribed": "Ver todas las suscripciones"
+  },
+  "discoveryDomainGraph": {
+    "unavailable": "La jerarquía de dominios no está disponible para su rol.",
+    "error": "No se pudo cargar la jerarquía de dominios"
+  },
+  "dataCurationSection": {
+    "title": "Curación de datos",
+    "createDataProduct": {
+      "title": "Crear producto de datos",
+      "description": "Usa el asistente para definir un nuevo producto de datos.",
+      "button": "Abrir"
+    },
+    "defineDataContract": {
+      "title": "Definir contrato de datos",
+      "description": "Crear o actualizar un contrato técnico.",
+      "button": "Abrir"
+    },
+    "createDataset": {
+      "title": "Crear dataset",
+      "description": "Gestionar datasets para coincidencia y masterización.",
+      "button": "Abrir"
+    },
+    "createSchema": {
+      "title": "Crear esquema",
+      "description": "Crear o gestionar esquemas y permisos.",
+      "openButton": "Abrir",
+      "createButton": "Crear"
+    },
+    "createCatalog": {
+      "title": "Crear catálogo",
+      "description": "Provisionar catálogos y gestionar acceso.",
+      "openButton": "Abrir",
+      "createButton": "Crear"
+    }
+  },
+  "requiredActionsSection": {
+    "title": "Acciones requeridas",
+    "pendingNotifications": "Notificaciones pendientes",
+    "loading": "Cargando...",
+    "noActions": "No hay acciones pendientes.",
+    "openButton": "Abrir",
+    "markReadButton": "Marcar como leído",
+    "readLabel": "Leído",
+    "alertMessage": "Esta lista muestra solo las notificaciones que requieren acción asignadas a tu(s) rol(es).",
+    "loadError": "No se pudieron cargar las aprobaciones",
+    "unknownUser": "Usuario desconocido",
+    "unknownRole": "Rol desconocido",
+    "approvalRequest": "Solicitud de aprobación",
+    "badges": {
+      "roleRequest": "Solicitud de rol",
+      "contract": "Contrato",
+      "product": "Producto",
+      "approval": "Aprobación"
+    },
+    "table": {
+      "type": "Tipo",
+      "requesterName": "Solicitante / Nombre",
+      "roleStatusReason": "Rol / Estado / Motivo",
+      "date": "Fecha",
+      "actions": "Acciones"
+    },
+    "approveDenyRequest": "Aprobar/Denegar solicitud",
+    "approveDenyWorkflow": "Aprobar/Denegar solicitud de flujo de trabajo"
+  },
+  "marketplace": {
+    "welcome": "Hola",
+    "welcomeWithName": "Hola, {{name}}",
+    "tagline": "Bienvenido al Marketplace de Datos. Descubre, comprende y suscríbete a productos de datos y datasets.",
+    "searchPlaceholder": "¿En qué podemos ayudarte hoy?",
+    "searchDatasetsPlaceholder": "Buscar datasets por nombre, ruta o contrato...",
+    "browseAssetType": "Explorar:",
+    "assetTypes": {
+      "products": "Productos de Datos",
+      "datasets": "Datasets"
+    },
+    "browseDataDomains": "Explorar Dominios de Datos",
+    "allDomains": "Todos los Dominios",
+    "loadingDomains": "Cargando dominios...",
+    "tabs": {
+      "explore": "Explorar Datos",
+      "subscriptions": "Mis Datos"
+    },
+    "products": {
+      "available": "{{count}} producto disponible",
+      "available_other": "{{count}} productos disponibles",
+      "subscribed": "{{count}} producto suscrito",
+      "subscribed_other": "{{count}} productos suscritos",
+      "noProducts": "No se encontraron productos de datos.",
+      "adjustFilters": "Intenta ajustar tu búsqueda o filtro.",
+      "noSubscriptions": "Aún no te has suscrito a ningún producto de datos.",
+      "browseToSubscribe": "Navega la pestaña Explorar para encontrar productos a los que suscribirte.",
+      "exploreProducts": "Explorar Productos de Datos",
+      "owner": "Propietario",
+      "unknown": "Desconocido",
+      "unknownProduct": "Producto desconocido",
+      "untitled": "Sin título"
+    },
+    "datasets": {
+      "available": "{{count}} dataset disponible",
+      "available_other": "{{count}} datasets disponibles",
+      "subscribed": "{{count}} dataset suscrito",
+      "subscribed_other": "{{count}} datasets suscritos",
+      "noDatasets": "No se encontraron datasets.",
+      "adjustFilters": "Intenta ajustar tu búsqueda.",
+      "noSubscriptions": "Aún no te has suscrito a ningún dataset.",
+      "browseToSubscribe": "Navega la pestaña Explorar para encontrar datasets a los que suscribirte.",
+      "exploreDatasets": "Explorar Datasets",
+      "owner": "Propietario"
+    },
+    "modeToggle": {
+      "marketplace": "Marketplace",
+      "management": "Gestión"
+    },
+    "domainView": {
+      "pills": "Lista",
+      "graph": "Grafo"
+    },
+    "details": {
+      "status": "Estado",
+      "publishedTo": "Publicado para",
+      "statusLabels": {
+        "sandbox": "Sandbox",
+        "draft": "Borrador",
+        "proposed": "Propuesto",
+        "active": "Activo",
+        "deprecated": "En retirada",
+        "retired": "Retirado",
+        "under_review": "En revisión",
+        "approved": "Aprobado"
+      },
+      "scopes": {
+        "domain": "Dominio",
+        "organization": "Organización",
+        "external": "Externo"
+      }
+    },
+    "filters": {
+      "activeDomains": "Filtrado por:",
+      "removeDomain": "Quitar {{name}} del filtro",
+      "focusNotFiltering": "{{name}} aparece en el grafo pero no está filtrando. Haga clic en un nodo para filtrar por él.",
+      "noDomainFilter": "Se muestran productos de todos los dominios. Haga clic en un dominio del grafo para filtrar.",
+      "advanced": "Filtros avanzados"
+    },
+    "graph": {
+      "rootDomain": "Dominio de nivel superior"
+    },
+    "trust": {
+      "retiring": "En retirada",
+      "preview": "Vista previa",
+      "retiringUseInstead": "En retirada, use {{name}}",
+      "retiringNoReplacement": "En retirada, sin sustituto indicado"
+    },
+    "search": {
+      "error": "La búsqueda no está disponible en este momento.",
+      "clear": "Borrar búsqueda",
+      "searchAllDomains": "Buscar en todos los dominios"
+    },
+    "exactMatchOnly": "Solo coincidencia exacta",
+    "selectDomainForGraph": "Selecciona un dominio para ver su jerarquía.",
+    "domainInfo": {
+      "parentDomain": "Padre",
+      "childDomains": "{{count}} dominio hijo",
+      "childDomains_other": "{{count}} dominios hijos"
+    },
+    "tilesPerRow": {
+      "placeholder": "Mosaicos",
+      "one": "1 por fila",
+      "two": "2 por fila",
+      "three": "3 por fila",
+      "four": "4 por fila"
+    },
+    "scopeFilter": {
+      "placeholder": "Ámbito",
+      "all": "Todos los ámbitos"
+    },
+    "openInDetails": "Abrir en vista de detalles",
+    "loadError": "No se pudieron cargar los productos"
+  },
+  "myProducts": {
+    "title": "Mis productos",
+    "description": "Productos de datos a los que se ha suscrito.",
+    "loading": "Cargando sus productos...",
+    "empty": "Aún no se ha suscrito a ningún producto de datos.",
+    "browseMarketplace": "Explorar el marketplace"
+  },
+  "myRequests": {
+    "title": "Mis solicitudes",
+    "description": "Solicitudes que ha creado y que requieren aprobación (incluidos acceso y suscripciones).",
+    "loading": "Cargando sus solicitudes...",
+    "empty": "No ha creado ninguna solicitud.",
+    "entity": "Entidad",
+    "type": "Tipo",
+    "status": "Estado",
+    "requestedAt": "Solicitado",
+    "handledAt": "Resuelto",
+    "cancel": "Cancelar",
+    "cancelSuccess": "Solicitud cancelada",
+    "statusPending": "Pendiente",
+    "statusApproved": "Aprobado",
+    "statusDenied": "Denegado",
+    "statusCancelled": "Cancelado",
+    "statusExpired": "Caducado",
+    "statusInProgress": "En curso",
+    "statusCompleted": "Completado",
+    "statusAbandoned": "Abandonado",
+    "typeAccess": "Acceso",
+    "typeSubscription": "Suscripción",
+    "typeApproval": "Aprobación",
+    "entityType": "Tipo de entidad",
+    "name": "Nombre",
+    "entityTypeDataProduct": "Producto de datos",
+    "entityTypeDataset": "Conjunto de datos",
+    "entityTypeDataContract": "Contrato de datos"
+  }
+}

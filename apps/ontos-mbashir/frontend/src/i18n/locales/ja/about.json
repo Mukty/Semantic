@@ -1,0 +1,95 @@
+{
+  "title": "{{appName}} について",
+  "intro": "このアプリケーションは Databricks アプリとして動作し、Unity Catalog をはじめ、メタデータ管理・ガバナンス・運用ツールに焦点を当てたサービスを提供します。",
+  "version": "バージョン",
+  "runningSince": "起動時刻",
+  "loading": "読み込み中...",
+  "unavailable": "利用不可",
+  "coreFeatures": "コア機能",
+  "noFeatures": "選択された機能プレビューには利用可能な機能がありません。",
+  "techStack": "技術スタック",
+  "stack": {
+    "frontend": {
+      "title": "フロントエンド",
+      "desc": "React, TypeScript, Shadcn UI, Tailwind CSS, Vite"
+    },
+    "backend": {
+      "title": "バックエンド",
+      "desc": "Python, FastAPI"
+    },
+    "database": {
+      "title": "データベース",
+      "desc": "PostgreSQL"
+    },
+    "platform": {
+      "title": "プラットフォーム",
+      "desc": "Databricks Apps"
+    }
+  },
+  "userGuide": {
+    "title": "ユーザーガイド",
+    "tableOfContents": "目次",
+    "loadError": "ユーザーガイドの読み込みに失敗しました: {{statusText}}",
+    "loadErrorGeneric": "ユーザーガイドの読み込みに失敗しました"
+  },
+  "learnMore": "貢献と詳細",
+  "cta": {
+    "github": "GitHub で見る",
+    "docs": "ドキュメントを読む"
+  },
+  "details": {
+    "data-domains": [
+      "• データドメイン、サブドメイン、および所有権構造を定義・管理します。",
+      "• ドメインと依存するデータ製品との関係を可視化します。",
+      "• 明確な説明責任のために、アセットと製品をドメインに割り当てます。",
+      "• BITOL Open Data Domain Standard (ODDS) に準拠しています。"
+    ],
+    "data-contracts": [
+      "• Open Data Contract Standard (ODCS) に基づく技術メタデータをデータ製品に付与します。",
+      "• スキーマ検証、品質チェック、アクセス制御の検証、サンプルデータの表示。",
+      "• コントラクトはテキストベース（例: JSON/YAML）にできます。BITOL ODCS JSON スキーマをサポートします。"
+    ],
+    "data-products": [
+      "• Databricks アセット（テーブル、ビュー、関数、モデル、ダッシュボード、ジョブ、ノートブック）をグループ化します。",
+      "• タグ（例: data-product-name、data-product-domain）を使用します。"
+    ],
+    "business-glossary": [
+      "• 組織単位（会社、LOB、部門、チーム、プロジェクト）ごとの階層的な用語集。",
+      "• ユーザー向けにボトムアップでマージされ、オーバーライドが可能です。",
+      "• 用語にはタグ、markdown 形式の説明、ライフサイクルステータス、割り当てられたアセットがあります。"
+    ],
+    "master-data": [
+      "• MDM 機能のために Zingg.ai と統合します。"
+    ],
+    "compliance": [
+      "• コンプライアンスルールを定義・検証します。",
+      "• 全体的なコンプライアンススコアを算出します。"
+    ],
+    "estate-manager": [
+      "• 複数のワークスペースの一元的なビュー。",
+      "• リソース使用量とコストを監視します。",
+      "• 複数のエステート全体で構成を管理します。"
+    ],
+    "security": [
+      "• アセットで高度なセキュリティ機能（例: 差分プライバシー）を有効にします。"
+    ],
+    "entitlements": [
+      "• 再利用可能なペルソナ（例: アナリスト、エンジニア）を定義します。",
+      "• ペルソナを Databricks グループに割り当てます。",
+      "• 大規模な権限管理を簡素化します。"
+    ],
+    "entitlements-sync": [
+      "• エンタイトルメントを外部システム（例: IDP）と整合させ続けます。",
+      "• 同期の競合を検出して解決します。",
+      "• すべての変更の監査ログを保持します。"
+    ],
+    "catalog-commander": [
+      "• カタログアセットを管理するための Norton Commander にインスパイアされたデュアルペインエクスプローラー。",
+      "• テーブルとスキーマを簡単にコピー／移動できます。"
+    ],
+    "data-asset-reviews": [
+      "• アセット（テーブル、ビュー、関数）をレビュー・承認するためのワークフロー。",
+      "• レビュー担当者と申請者向けの通知を含みます。"
+    ]
+  }
+}
