@@ -1,0 +1,23 @@
+@prefix ontos: <http://example.com/ontology#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Business concepts (demo, not FIBO). Check the prefix and parent class against business-concepts.ttl in your Ontos instance.
+ontos:Party a rdfs:Class ; rdfs:label "Party" ; rdfs:comment "A person or company that can own or be owned" ; rdfs:subClassOf ontos:BusinessConcept .
+ontos:Company a rdfs:Class ; rdfs:label "Company" ; rdfs:comment "A legal entity, such as a borrower or holding company" ; rdfs:subClassOf ontos:BusinessConcept .
+ontos:Person a rdfs:Class ; rdfs:label "Person" ; rdfs:comment "A natural person who owns shares in a company" ; rdfs:subClassOf ontos:BusinessConcept .
+ontos:Facility a rdfs:Class ; rdfs:label "Credit Facility" ; rdfs:comment "An approved credit facility granted to a borrower" ; rdfs:subClassOf ontos:BusinessConcept .
+ontos:OwnershipStake a rdfs:Class ; rdfs:label "Ownership Stake" ; rdfs:comment "A shareholding of one party in a company, from a shareholder register" ; rdfs:subClassOf ontos:BusinessConcept .
+ontos:UltimateController a rdfs:Class ; rdfs:label "Ultimate Controller" ; rdfs:comment "A person who controls a company through more than 50 percent ownership at every step (demo rule)" ; rdfs:subClassOf ontos:BusinessConcept .
+ontos:GroupExposure a rdfs:Class ; rdfs:label "Group Exposure" ; rdfs:comment "Total approved facilities across all borrowers under one ultimate controller" ; rdfs:subClassOf ontos:BusinessConcept .
+
+# Business properties
+ontos:ownerName a rdf:Property ; rdfs:label "Owner Name" ; rdfs:comment "Name of the shareholder" ; rdfs:domain ontos:OwnershipStake ; rdfs:range xsd:string .
+ontos:ownerType a rdf:Property ; rdfs:label "Owner Type" ; rdfs:comment "Person or Company" ; rdfs:domain ontos:OwnershipStake ; rdfs:range xsd:string .
+ontos:companyName a rdf:Property ; rdfs:label "Company Name" ; rdfs:comment "Name of the company that is owned" ; rdfs:domain ontos:Company ; rdfs:range xsd:string .
+ontos:ownershipPercentage a rdf:Property ; rdfs:label "Ownership Percentage" ; rdfs:comment "Share held, from 0 to 100" ; rdfs:domain ontos:OwnershipStake ; rdfs:range xsd:decimal .
+ontos:sourceDocument a rdf:Property ; rdfs:label "Source Document" ; rdfs:comment "File the fact was extracted from" ; rdfs:domain ontos:OwnershipStake ; rdfs:range xsd:string .
+ontos:facilityAmount a rdf:Property ; rdfs:label "Facility Amount" ; rdfs:comment "Approved amount in USD millions" ; rdfs:domain ontos:Facility ; rdfs:range xsd:decimal .
+ontos:controlPath a rdf:Property ; rdfs:label "Control Path" ; rdfs:comment "Chain of owners from controller to borrower" ; rdfs:domain ontos:UltimateController ; rdfs:range xsd:string .
+ontos:exposureAmount a rdf:Property ; rdfs:label "Exposure Amount" ; rdfs:comment "Group exposure in USD millions" ; rdfs:domain ontos:GroupExposure ; rdfs:range xsd:decimal .

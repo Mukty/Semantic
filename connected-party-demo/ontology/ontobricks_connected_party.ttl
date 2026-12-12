@@ -1,0 +1,12 @@
+@prefix : <http://example.org/cp#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+<http://example.org/cp> a owl:Ontology ; rdfs:comment "Demo ontology. Not FIBO." .
+:Party a owl:Class . :Company a owl:Class ; rdfs:subClassOf :Party . :Person a owl:Class ; rdfs:subClassOf :Party . :Facility a owl:Class .
+:personOwnsSharesIn a owl:ObjectProperty ; rdfs:domain :Person ; rdfs:range :Company .
+:companyOwnsSharesIn a owl:ObjectProperty ; rdfs:domain :Company ; rdfs:range :Company .
+:controls a owl:ObjectProperty ; rdfs:domain :Person ; rdfs:range :Company .
+:hasFacility a owl:ObjectProperty ; rdfs:domain :Company ; rdfs:range :Facility .
+:name a owl:DatatypeProperty ; rdfs:domain :Party ; rdfs:range xsd:string .
+:amountUSDm a owl:DatatypeProperty ; rdfs:domain :Facility ; rdfs:range xsd:decimal .
