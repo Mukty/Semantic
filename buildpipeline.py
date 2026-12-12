@@ -1,15 +1,34 @@
 # Databricks notebook source
-spark.sql("CREATE SCHEMA IF NOT EXISTS workspace.fab_demo")
-spark.sql("CREATE VOLUME IF NOT EXISTS workspace.fab_demo.docs")
-spark.sql("USE workspace.fab_demo")
-# STOP: upload the PDFs to the docs volume, then continue.
-MODEL = "databricks-meta-llama-3-3-70b-instruct"  # check Serving page
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
+
 
 # COMMAND ----------
-spark.sql("""CREATE OR REPLACE TABLE bronze_docs AS SELECT path, ai_parse_document(content) AS parsed
-FROM READ_FILES('/Volumes/workspace/fab_demo/docs/', format => 'binaryFile')""")
+
+spark.sql("SELECT current_catalog()").show()
 
 # COMMAND ----------
+
+dbutils.widgets.text("catalog", "accenture", "Catalog")
+dbutils.widgets.text("schema", "connected_party_demo", "Schema")
+dbutils.widgets.text("model", "databricks-meta-llama-3-3-70b-instruct", "Chat model (see Serving page)")
+CATALOG, SCHEMA, MODEL = (dbutils.widgets.get(k) for k in ("catalog", "schema", "model"))
+VOLUME_PATH = f"/Volumes/{CATALOG}/{SCHEMA}/docs/"
+
+spark.sql(f"CREATE SCHEMA IF NOT EXISTS {CATALOG}.{SCHEMA}")
+spark.sql(f"CREATE VOLUME IF NOT EXISTS {CATALOG}.{SCHEMA}.docs")
+spark.sql(f"USE {CATALOG}.{SCHEMA}")
+print("Upload the 21 PDFs to", VOLUME_PATH, "then run the next cells.")
+
+# COMMAND ----------
+
+spark.sql(f"""CREATE OR REPLACE TABLE bronze_docs AS SELECT path, ai_parse_document(content) AS parsed
+FROM READ_FILES('{VOLUME_PATH}', format => 'binaryFile')""")
+
+# COMMAND ----------
+
 import json, re
 from pyspark.sql import Row
 prompt = ('Return only JSON: {"company": str, "amount_usd_m": number or null, '
@@ -28,6 +47,7 @@ spark.createDataFrame(docs).write.mode("overwrite").saveAsTable("silver_docs")
 spark.createDataFrame(owns).write.mode("overwrite").saveAsTable("gold_ownership")
 
 # COMMAND ----------
+
 for q in [
 "CREATE OR REPLACE TABLE gold_company AS SELECT DISTINCT company AS name FROM silver_docs",
 "CREATE OR REPLACE TABLE gold_person AS SELECT DISTINCT owner AS name FROM gold_ownership WHERE owner_type='Person'",
