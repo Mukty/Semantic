@@ -1,0 +1,94 @@
+bundle:
+  name: ontos
+
+variables:
+  sql_warehouse_id:
+    description: "ID of the SQL warehouse to use"
+    lookup:
+      warehouse: "default"
+  catalog_name:
+    description: "Name of the catalog to use"
+    default: "app_data"
+  schema_name:
+    description: "Name of the schema to use"
+    default: "app_ontos"
+  volume_name:
+    description: "Name of the volume to use"
+    default: "app_files"
+  app_config:
+    type: complex
+    description: "Configuration for Ontos"
+    default:
+      command:
+        - "uvicorn"
+        - "src.app:app"
+        - "--host"
+        - "0.0.0.0"
+        - "--port"
+        - "8000"
+      env:
+        - name: "DATABRICKS_WAREHOUSE_ID"
+          value: ${var.sql_warehouse_id}
+        - name: "DATABRICKS_CATALOG"
+          value: ${var.catalog_name}
+        - name: "DATABRICKS_SCHEMA"
+          value: ${var.schema_name}
+        - name: "DATABRICKS_VOLUME"
+          value: ${var.volume_name}
+
+resources:
+  apps:
+    ontos:
+      name: "ontos-mbashir"
+      description: "Ontos"
+      source_code_path: "."
+      # Runtime config comes from app.yaml (not var.app_config).
+      user_api_scopes:
+        - "sql"
+        - "ai-gateway"
+        - "serving.serving-endpoints"
+        - "files.files"
+        - "dashboards.genie"
+        - "catalog.connections"
+        - "catalog.catalogs:read"
+        - "catalog.schemas:read"
+        - "catalog.tables:read"
+      resources:
+        - name: "postgres"
+          description: "Lakebase database for the app metadata"
+          postgres:
+            branch: projects/ontobricks-registry/branches/production
+            database: projects/ontobricks-registry/branches/production/databases/db-72a9-pg5rv480v7
+            permission: "CAN_CONNECT_AND_CREATE"
+        - name: "sql-warehouse"
+          description: "SQL warehouse for the app"
+          sql_warehouse:
+            id: ${var.sql_warehouse_id}
+            permission: "CAN_USE"
+        - name: "model-service"
+          description: "Unity Gateway model service for AI features"
+          uc_securable:
+            securable_type: "MODEL_SERVICE"
+            securable_full_name: "system.ai.claude-sonnet-4-5"
+            permission: "EXECUTE"
+        - name: "volume"
+          description: "Volume for app files"
+          uc_securable:
+            securable_type: "VOLUME"
+            securable_full_name: "${var.catalog_name}.${var.schema_name}.${var.volume_name}"
+            permission: "WRITE_VOLUME"
+      permissions:
+        - group_name: "users"
+          level: "CAN_USE"
+
+targets:
+  dev:
+    variables:
+      catalog_name: "app_data_dev"
+      schema_name: "app_ontos_dev"
+      volume_name: "app_files_dev"
+  prod:
+    variables:
+      catalog_name: "app_data_prod"
+      schema_name: "app_ontos_prod"
+      volume_name: "app_files_prod"

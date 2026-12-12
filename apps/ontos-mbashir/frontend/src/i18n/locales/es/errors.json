@@ -1,0 +1,37 @@
+{
+  "notFound": {
+    "title": "404 - Página No Encontrada",
+    "message": "La página que buscas no existe o ha sido movida.",
+    "backHome": "Volver al Inicio"
+  },
+  "unauthorized": {
+    "title": "401 - No Autorizado",
+    "message": "No tienes permiso para acceder a este recurso.",
+    "login": "Iniciar Sesión"
+  },
+  "forbidden": {
+    "title": "403 - Prohibido",
+    "message": "No tienes los permisos necesarios para acceder a esta página.",
+    "contact": "Contacta a tu administrador para obtener acceso."
+  },
+  "serverError": {
+    "title": "500 - Error del Servidor",
+    "message": "Algo salió mal de nuestro lado. Por favor intenta más tarde.",
+    "retry": "Reintentar"
+  },
+  "generic": {
+    "title": "Error",
+    "message": "Ocurrió un error inesperado.",
+    "retry": "Reintentar"
+  },
+  "assetAccess": {
+    "readDenied": "No tienes acceso a este activo. Para verlo necesitas acceso de lectura/escritura a Activos o acceso a un producto de datos al que pertenezca.",
+    "writeDenied": "Para cambiar las notas, enlaces, documentos y costes de un activo necesitas acceso de lectura/escritura a Activos.",
+    "notFound": "No se encontró el activo '{{assetId}}'."
+  },
+  "internalError": "Se produjo un error inesperado. Los detalles están en el registro del servidor (id del error {{errorId}}).",
+  "userTokenRequired": "Esta solicitud necesita su token de acceso de Databricks y no se recibió ninguno. Vuelva a cargar la página; si persiste, pida a un administrador que habilite la autorización de usuario para la aplicación.",
+  "subscription": {
+    "productNotSubscribable": "No se puede suscribir a '{{productName}}': su estado es '{{status}}'. Solo los productos activos aceptan nuevas suscripciones."
+  }
+}

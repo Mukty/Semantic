@@ -1,0 +1,95 @@
+{
+  "title": "Über {{appName}}",
+  "intro": "Diese Anwendung läuft als Databricks App und bietet Unity Catalog und verwandte Dienste mit Fokus auf Metadatenmanagement, Governance und Betriebstools.",
+  "version": "Version",
+  "runningSince": "Läuft seit",
+  "loading": "Wird geladen...",
+  "unavailable": "Nicht verfügbar",
+  "coreFeatures": "Kernfunktionen",
+  "noFeatures": "Keine Funktionen für die ausgewählten Feature-Previews verfügbar.",
+  "techStack": "Technologie-Stack",
+  "stack": {
+    "frontend": {
+      "title": "Frontend",
+      "desc": "React, TypeScript, Shadcn UI, Tailwind CSS, Vite"
+    },
+    "backend": {
+      "title": "Backend",
+      "desc": "Python, FastAPI"
+    },
+    "database": {
+      "title": "Datenbank",
+      "desc": "PostgreSQL"
+    },
+    "platform": {
+      "title": "Plattform",
+      "desc": "Databricks Apps"
+    }
+  },
+  "userGuide": {
+    "title": "Benutzerhandbuch",
+    "tableOfContents": "Inhaltsverzeichnis",
+    "loadError": "Benutzerhandbuch konnte nicht geladen werden: {{statusText}}",
+    "loadErrorGeneric": "Benutzerhandbuch konnte nicht geladen werden"
+  },
+  "learnMore": "Beitragen & mehr erfahren",
+  "cta": {
+    "github": "Auf GitHub ansehen",
+    "docs": "Dokumentation lesen"
+  },
+  "details": {
+    "data-domains": [
+      "• Datendomänen, Subdomänen und Ownership-Strukturen definieren und verwalten.",
+      "• Beziehungen zwischen Domänen und abhängigen Datenprodukten visualisieren.",
+      "• Assets und Produkte Domänen zuordnen für klarere Verantwortlichkeit.",
+      "• Folgt dem BITOL Open Data Domain Standard (ODDS)."
+    ],
+    "data-contracts": [
+      "• Datenprodukte mit technischen Metadaten auf Basis des Open Data Contract Standard (ODCS) instrumentieren.",
+      "• Schemavalidierung, Qualitätsprüfungen, Überprüfung der Zugriffskontrolle, Anzeige von Beispieldaten.",
+      "• Contracts können textbasiert sein (z. B. JSON/YAML); unterstützt das BITOL ODCS JSON-Schema."
+    ],
+    "data-products": [
+      "• Databricks-Assets gruppieren (Tabellen, Views, Funktionen, Modelle, Dashboards, Jobs, Notebooks).",
+      "• Tags verwenden (z. B. data-product-name, data-product-domain)."
+    ],
+    "business-glossary": [
+      "• Hierarchische Glossare pro Organisationseinheit (Unternehmen, LOB, Abteilung, Team, Projekt).",
+      "• Für Benutzer von unten nach oben zusammengeführt, mit der Möglichkeit von Überschreibungen.",
+      "• Begriffe haben Tags, Markdown-Beschreibungen, Lebenszyklusstatus und zugewiesene Assets."
+    ],
+    "master-data": [
+      "• Integriert Zingg.ai für MDM-Funktionen."
+    ],
+    "compliance": [
+      "• Compliance-Regeln definieren und überprüfen.",
+      "• Einen Gesamt-Compliance-Score berechnen."
+    ],
+    "estate-manager": [
+      "• Zentrale Ansicht mehrerer Workspaces.",
+      "• Ressourcennutzung und Kosten überwachen.",
+      "• Konfigurationen über mehrere Estates hinweg verwalten."
+    ],
+    "security": [
+      "• Erweiterte Sicherheitsfunktionen (z. B. Differential Privacy) für Assets aktivieren."
+    ],
+    "entitlements": [
+      "• Wiederverwendbare Personas definieren (z. B. Analyst, Engineer).",
+      "• Personas Databricks-Gruppen zuweisen.",
+      "• Berechtigungsverwaltung im großen Maßstab vereinfachen."
+    ],
+    "entitlements-sync": [
+      "• Entitlements mit externen Systemen (z. B. IDP) synchron halten.",
+      "• Synchronisierungskonflikte erkennen und beheben.",
+      "• Audit-Logs aller Änderungen führen."
+    ],
+    "catalog-commander": [
+      "• Von Norton Commander inspirierter Dual-Pane-Explorer zur Verwaltung von Katalog-Assets.",
+      "• Tabellen und Schemas einfach kopieren/verschieben."
+    ],
+    "data-asset-reviews": [
+      "• Workflow zum Überprüfen und Genehmigen von Assets (Tabellen, Views, Funktionen).",
+      "• Enthält Benachrichtigungen für Prüfer und Antragsteller."
+    ]
+  }
+}

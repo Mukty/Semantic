@@ -1,0 +1,468 @@
+# Release Notes - Unreleased
+
+
+## ⚠️ Upgrade Notes
+
+- **compliance**: compliance runs read data products and data contracts with the same fields as workflow rules (one entity builder), so `has_owner`, the counts, `quality_check_count`, `certification_level`, `is_published`, `entity_type` and `maturity_level_order` now exist in runs too. New fields: `owner_team_name`, `owner_emails`, `domain_name`, `domain_id`, `concepts`, `concept_iris`, `concept_labels`, `concept_count` and `has_concepts` (for products, contracts and domains); new function `HAS_CONCEPT(iri_or_label)`. Keys that changed in compliance runs: `domain` on a data contract was always null and is now the primary domain's name (before it read a removed column); `domain` on a product stays the primary domain name. `description` of a workflow policy check is the purpose text, as in runs. `owner` is unchanged (the owning team's id); the DSL reference said it was an email, and now says it is the team id. What to check: policies on a contract's `domain`, and workflow rules on `description`.
+
+- **assets**: `POST /api/assets` and `PUT /api/assets/{id}` now check `properties` against the JSON schema of the asset type (from the ontology). Before, these routes did not run that check. An asset that violates the schema now gets a 422 with `Asset properties validation failed for type '<type>'` when it is created or edited; its properties must be fixed first. Bulk import checks each row the same way: a violating row is an error in the preview and in the import and is not written. What to check: the types with a schema that stored assets may not match, and the bulk-import files that set `properties` on those types. After upgrade, run `POST /api/search/rebuild-index` once: assets created, renamed or deleted through `/api/assets`, and assets written by bulk import, before this release may be missing from or still present in global search.
+
+- **costs**: cost centers are now limited to Infrastructure, HR, Storage, Maintenance and Other. During upgrade, casing and surrounding whitespace are normalized. Existing non-standard values move to Other without losing their classification: the old value becomes the custom center name, or prefixes an existing custom name (for example `tools` plus `Licences` becomes `Tools: Licences`); combined names are truncated to the API's 255-character limit. A database check constraint rejects non-standard values after migration. Asset cost items are no longer accepted by the API or UI; existing asset cost rows remain stored but are unreachable. What to check: integrations that write cost items must use a data domain, data product or data contract and send one of the supported cost-center values.
+- **teams / permissions**: team role overrides now add to a member's other roles instead of replacing them (#1245). Each feature gets the highest level that any of the user's roles grant: group roles, direct email assignment, and every team entry that applies to the user. Before, the first override found replaced all group roles. A user entry applies to that user; a group entry applies to every member of that group, not only to users who are also listed on that team by name. Feature permission checks resolve permissions the same way: `PermissionChecker`, `enforce_feature_permission`, `is_user_feature_admin`, in-handler feature checks (`user_has_feature_level`), `/api/user/permissions`, the navigation menus, search and the assistant tools. So a role granted through a team also shows in the UI. `/api/user/actual-permissions` stays based on groups and email. Approval privileges, `can_adopt_entity_ids`, deployment policies and the Ontos admin check still use the roles matching the user's groups only. Without an applied role override, effective feature levels can only go up, with one exception: team entries now match by type, so a user entry whose identifier names a group no longer applies to that group's members. An applied role override (the role switcher's "act as role") still replaces everything; if its role no longer exists, the user's own roles are used. Role override changes on team entries are validated against the caller's permissions: a new override may grant at most the caller's levels and must name an existing role (403 / 422); changing or removing an override whose role grants more than the caller holds needs that role's levels or admin access to teams; setting, changing or removing a group entry's override needs admin access to teams. `PUT /api/teams/{id}/members` accepts at most 1000 members per request. What to check: any automation that changes team role overrides needs an account with enough access.
+- **teams**: team group entries that carry a role override become active for every member of the group on upgrade (#1245). User entries with a role override apply only to that user; one whose identifier names a group (saved with the user type) no longer applies to the group's members. At startup the backend logs one warning listing the group entries with an override, and one listing user entries with an override whose identifier isn't an email (team, identifier, role), each with a count. Nothing is changed. What to check: review the group entries in Settings > Teams, and change the type of user entries that name a group to group.
+- **metadata**: the Markdown import (Settings > Domains > Import Markdown) copies each file's text into the app database. Readers then see it without access to the source volume: in search, and in the document view if they have Read-only on the entity's feature (`data-domains`, `assets` or `semantic-models`). This copy is intended: the importer decides what to publish to the readers of the entities their files name. What to check: who has Read/Write on Data Domains (they can import), and the folders they import from. The import always reads the volume as the user: a request without the user's Databricks token is refused (403 `user_token_required`), also with `ENV=LOCAL*` or `OBO_ALLOW_SP_FALLBACK=true`, where other features fall back to the app's own client, so a file only the app can read is never copied. The search index keeps the first 16,000 characters of an imported document (the document view serves the full text). A file whose path is over 1,024 bytes fails alone (`path_too_long`).
+
+- **assets**: `POST /api/assets` and `PUT /api/assets/{id}` now check `properties` against the JSON schema of the asset type (from the ontology). Before, these routes did not run that check. An asset that violates the schema now gets a 422 with `Asset properties validation failed for type '<type>'` when it is created or edited; its properties must be fixed first. Bulk import checks each row the same way: a violating row is an error in the preview and in the import and is not written. What to check: the types with a schema that stored assets may not match, and the bulk-import files that set `properties` on those types. After upgrade, run `POST /api/search/rebuild-index` once: assets created, renamed or deleted through `/api/assets`, and assets written by bulk import, before this release may be missing from or still present in global search.
+- **settings / jobs**: the Compliance Checks job now receives the app's effective LLM settings (`LLM_ENABLED`, `LLM_ENDPOINT`, and the per-run call budget of `LLM_CHECK`, #1479) as job parameters, so scheduled runs use the LLM settings saved in Settings, not only the job's own environment. A job installed before this release has no task arguments for them. Saving the general settings with a changed LLM setting updates such a job once: it redeploys the job's code and adds the arguments to the job's own compliance task, keeping its cluster, retries, other tasks and schedule. If the app lacks permission on the job, or the job no longer has its compliance task, the save shows a warning and the job keeps the old settings; reinstall it then. `PUT /api/settings` now runs off the event loop, so a save that installs, removes or updates jobs no longer blocks other requests, and its answer has a new `warnings` list (`{code, params, message}`). What to check: after upgrading, save the LLM settings once if scheduled compliance runs should use them, and look for a warning.
+
+- **assets**: with the Unity Catalog description setting on (`UC_DESCRIPTION_WRITEBACK_ENABLED`, off by default), a save or a bulk import replaces a table, view or column comment only when the comment is empty, equal to the new description, or equal to the description before the save. Any other comment, such as one written in Unity Catalog, is kept, and the save or row gets a `uc_description_existing_comment` warning. Before, the first save replaced it. Writing a comment needs both `SELECT` and `MODIFY` on the table or view (or its ownership): Unity Catalog refuses `COMMENT ON` without `SELECT`, and the warning says so. Turning the setting on needs the admin role (`settings-general` ADMIN). Turning it off, or saving it unchanged, does not. A save or import with an empty description removes the Unity Catalog comment, as an empty description in the form already did; before, an empty CSV cell left it. Metric views are not written. Unity Catalog has no compare-and-set for comments, so a comment written there between Ontos's read and its write is replaced silently (the read-back after the write only catches a comment written after it, and a customer's edit in that short window is lost); Ontos reads the comment back after the write, and the audit records the comment before and after (a comment that changed right after the write is kept and gets the same warning). When the comment can't be read back after a write (timeout or error), the write is reported as unverified (`uc_description_write_unverified`) and the asset shows as not in sync until a later save checks it; the audit records `verified: false`. A new asset's description is written on create too, not only on update and import. A bulk import spends at most 120 seconds on Unity Catalog calls; rows after that get a `uc_description_import_time_budget` warning. The budget can be overrun by the first request of a statement (it has no timeout of its own) and about a second of polling per row. Comments are compared with line endings and trailing blanks ignored, so a comment Unity Catalog normalised still counts as the one Ontos wrote. A single save waits at most 10 seconds for each of the two reads of the comment (before the write and the read-back, while the asset row is locked); the read-back that times out leaves the write unverified. A Column's entry in its table's column snapshot follows only a description that reached Unity Catalog. Import preview reads the Unity Catalog comments as the user, within the import's row and time limits, and flags each row whose import would write a comment (`uc_description_import_writes_uc`), replace one (`uc_description_import_replaces_uc`) or keep another one (`uc_description_import_keeps_uc`); metric views are not flagged.
+- **workflows**: rules on `tag_count`, `has_tags` and `HAS_TAG` / `TAG` now see the tags assigned to data products and data contracts. Before, the rule object of a product or contract counted assignments under `DataProduct` / `DataContract`, while tags are stored under `data_product` / `data_contract`, and it had no `tags` field: `tag_count` was always 0, `has_tags` always false and `HAS_TAG(...)` always false. This applies to workflow validation steps that read the stored product or contract (all triggers except `before_create`, `before_update` and `on_delete`) and to maturity gates. Results can change in both directions on upgrade: a rule that requires tags (`HAS_TAG('owner')`, `obj.tag_count > 0`) can now pass, so its `ON_FAIL` branch (for example an auto-assign tag step) stops running where the tag exists; a rule that requires no tags (`NOT HAS_TAG(...)`, `obj.tag_count = 0`, `obj.has_tags = false`) can now fail and fire its `ON_FAIL` branch; maturity levels with the "Tags assigned" gate can go up. What to check: in Settings > Workflows, review the active workflows on data products and contracts whose validation steps use these fields, and the maturity gates that use them.
+- **workflows**: rules on `quality_check_count` and `has_quality_checks` now see the quality items of data products and data contracts. Before, the rule object looked them up under `DataProduct` / `DataContract`, while quality items are stored under `data_product` / `data_contract`, so the count was always 0 and `has_quality_checks` always false, in workflow validation steps that read the stored product or contract and in maturity gates. Results can change in both directions on upgrade, as for tags above: a rule that requires quality checks can now pass (and its `ON_FAIL` branch stops running), one that requires none can now fail, and maturity levels with the "Quality checks active" gate (`obj.quality_check_count > 0`) can go up. What to check: the active workflows and maturity gates that use these fields.
+- **workflows**: stored workflows whose trigger lists an entity type that matches no event (a type that no longer exists, such as `dataset`, or a type the trigger never fires for, such as `before_update` on `data_product`) are kept as stored and not deactivated. At startup the backend logs one warning per such workflow (id, name, trigger type, entity types), and `GET /api/workflows` and `GET /api/workflows/{id}` list them in `trigger_warnings` (codes `stored_entity_type_unknown` and `stored_entity_type_unsupported`). What to check: the startup log, then pick a supported entity type for those workflows or delete them.
+- **workflows**: `policy_check` steps now select entities as a compliance run does. A policy whose `MATCH` type is not the step's entity type, or whose `WHERE` doesn't select the entity, no longer applies: the step passes with `not_applicable` (and `reason: match_type` or `where`) in its result data, and the workflow follows `on_pass`. Before, only the `ASSERT` was evaluated, on the trigger payload and the stored product or contract, so such a step usually failed (for example a data contract policy on a data product workflow, or the retail "Contract Purpose Described" policy on draft contracts). A `WHERE` that can't be evaluated (for example a string compared with a number) fails the step with the error code `rule_where_evaluation_failed`, so it doesn't let a gate pass. On `before_update` gates the `WHERE` sees the stored contract with the proposed change over it, and the `ASSERT` still sees only the proposed change. `MATCH (r:review)` and `MATCH (r:data_asset_review)` both select review workflows. For data products, data contracts, domains and reviews, `WHERE` and `ASSERT` now see the entity as a compliance run does (`description` is the purpose text, `owner`, `tags` as `{name: value}`). What to check: in Settings > Workflows, the active workflows with policy checks, especially gates (`before_status_change`, `before_update`) whose policy's `MATCH` type differs from the trigger's entity types: they now pass where they used to fail.
+- **compliance**: compliance runs see two corrected keys. A data product's `description` is now its purpose text (`None` when it has no description); before, it was the ODPS description row, so `LENGTH(p.description)` was an evaluation error and a rule on `p.description` could pass on an empty purpose. A review's `reviewer` and `requester` are now its reviewer and requester emails; before, they were always `None`. The review keys `asset_id` and `asset_type`, always `None`, are removed. Results can change in both directions on the next run: rules on a product's description that errored or passed on an empty purpose can now pass or fail on the purpose text, and rules on a review's `reviewer` / `requester` now see values. What to check: in Compliance, the policies that read a data product's `description` or a review's `reviewer`, `requester`, `asset_id` or `asset_type`.
+- **compliance**: Unity Catalog views are now loaded as `view` entities (#1346). Before, the loader compared the SDK's table type with the string `VIEW`, which never matched, so every view, materialized view and metric view was a `table`. Existing `MATCH (t:table)` rules stop seeing views, and `MATCH (v:view)` rules start matching them; `MATCH (obj:Object)` with `obj.type IN ['table', 'view']` covers both. Materialized and metric views count as views, and `table_type` keeps the exact type. Tables and views also gain column fields for rules: `columns`, `column_count`, `columns_without_comment_count`, `column_comment_ratio` (null when there are no columns), `partition_column_count` and `partition_columns_without_comment_count`. What to check: in Compliance, review the policies that use `MATCH (t:table)` and are meant to cover views, and the results of policies on `MATCH (v:view)`, which may now report findings for the first time.
+- **data-products**: the write routes now answer with the same keys as `GET /api/data-products/{id}`. This affects `POST /api/data-products`, `POST /api/data-products/from-contract`, `POST /api/data-products/{product_id}/versions`, `PUT /api/data-products/{product_id}` and `POST /api/data-products/{product_id}/clone-for-editing`. Before, their response body used the aliases of the data product model, which differ from the `GET` keys, so an API client had to read one key on write and another on read. The request bodies are unchanged. Keys that change in the response (old, then new): on the product, `api_version` to `apiVersion`, `authoritative_definitions` to `authoritativeDefinitions`, `custom_properties` to `customProperties`, `input_ports` to `inputPorts`, `output_ports` to `outputPorts`, `management_ports` to `managementPorts`, `support_channels` to `support`, `product_created_ts` to `productCreatedTs`, `draftOwnerId` to `draft_owner_id`, and the versioning keys `parentProductId`, `versionFamilyId`, `baseName`, `changeSummary` and `versionCount` to `parent_product_id`, `version_family_id`, `base_name`, `change_summary` and `version_count`. In each input port: `contract_id`, `contract_name`, `asset_type`, `asset_identifier` to `contractId`, `contractName`, `assetType`, `assetIdentifier`. In each output port: `port_type`, `contract_id`, `contract_name`, `input_contracts`, `delivery_method_id`, `asset_type`, `asset_identifier`, `contains_pii`, `auto_approve` to `type`, `contractId`, `contractName`, `inputContracts`, `deliveryMethodId`, `assetType`, `assetIdentifier`, `containsPii`, `autoApprove`; in each of its input contracts `contract_id` and `contract_version` to `id` and `version`; in each of its servers `schema` to `schema_name`. In each management port `port_type` to `type`; in each support channel `invitation_url` to `invitationUrl`; in each team member `date_in`, `date_out`, `replaced_by_username` to `dateIn`, `dateOut`, `replacedByUsername`. The UI only reads `id` from these responses and is not affected. What to check: scripts and integrations that read a product from the response of one of these routes (for example `output_ports` after `POST /api/data-products`) and update them to the `GET` keys, or read the product with `GET` after writing.
+
+- **compliance**: the `NOTIFY` action now sends in-app notifications. Before, every `NOTIFY` in a policy run failed (no notification service was passed to the run), silently. Each recipient gets **one notification per run**: the run's failed and passed totals, up to 10 of the entities its NOTIFY actions ran for, and a link to the run results. It doesn't send one notification per entity. Recipients resolve as in workflow notification steps (emails, groups, roles, `entity_owner`; `owner` now means the entity's owners). Saving or running a policy with `NOTIFY` now needs admin access to compliance, because the action can notify any user, group or role. What to check: in Compliance, the active policies with `NOTIFY`, especially those run by the compliance-checks job. Their recipients start receiving notifications on the next run. Users with only write access to compliance can no longer change the rule of such a policy, or rename it.
+- **compliance**: `NOTIFY` recipients. Groups are written `group:<name>`. Keywords match without case (`Owner`, `Entity Owner`); any other name that is not an email, a group or an app role fails the action (*not a known recipient*) instead of becoming a recipient that no user matches. `domain_owners`, `ContractApprover` and `AssetOwner` are the owners themselves, the user who started the run included; with no owner the action fails (*no recipient*), it no longer goes to the Data Stewards and admins. On Unity Catalog objects, `owner` is the object's UC owner. A notification names only the entities its recipient can read (for a role or a group, the published ones) and counts the others. What to check: policies whose `NOTIFY` names a group without `group:`.
+- **compliance**: `ASSIGN_TAG` and `REMOVE_TAG` accept a quoted fully qualified key (`ASSIGN_TAG 'governance/classification': 'confidential'`) and `ASSIGN_TAG` accepts a key without a value (`ASSIGN_TAG 'pii'`). A key-only assignment keeps the value an entity already has; `''` clears it. A value outside the tag's possible values now fails the action (*value not allowed*); before, any value was stored. Existing rules (`ASSIGN_TAG key: 'value'`) work unchanged. The run details page lists each entity's tag and notification actions and why one failed.
+- **workflows**: **Reload All Defaults** keeps default workflows that a user edited, and never changes whether a workflow is active. Before, it reset every default to the shipped definition, including edits and the active flag, without asking. The page now asks first and offers an option to also reset edited defaults. New column `process_workflows.is_customized` (migration `s1_workflow_is_customized`); existing defaults last updated by a user (`updated_by` other than `system`) are marked customized, including ones that were only switched on or off. Tick the option once to bring those back to the shipped definition. Automation that calls `POST /api/workflows/load-defaults?update_existing=true` to reset defaults should add `include_edited=true` if it relied on overwriting edits.
+- **workflows**: Pass and Fail steps now end a process workflow's run. Workflows built with designers before v1.1.0 can hold a link out of a Pass or Fail step that the canvas never drew; the executor followed it, so a run could go on from its Pass step into a Fail step and end as failed. That link is now ignored, reported by `POST /api/workflows/validate` as the warning `terminal_step_has_next`, and removed when the workflow is saved. Approval (wizard) workflows are unchanged. What to check: Recent Executions of workflows that ended on a Fail step right after a Pass step; they now end as succeeded.
+- **workflows**: a conditional step whose condition could be evaluated now succeeds, true or false, and records `result` and `branch` (`"true"` / `"false"`). The result still picks `on_pass` (true) or `on_fail` (false), but a false condition is no longer counted as a failure, and a false condition with no step on `on_fail` ends the run as **succeeded** (before: failed). A condition that can't be evaluated fails the step and ends the run as failed; before, it followed `on_fail` like a false condition. `${step_results.<id>.passed}` of a conditional is now true whenever it was evaluated; use `${step_results.<id>.branch}`. Validation warns about a conditional without a step on one of its branches (`conditional_branch_missing`). What to check: gates (`before_*` triggers) with a conditional step that has no `on_fail`: they used to refuse the change when the condition was false and now let it through; add a Fail step on the false branch to keep refusing it.
+- **uc-tag-sync**: the first full run of the UC tag sync job after upgrade changes which Unity Catalog tags Ontos manages. A tag is now removed only when the job's delivery state recorded it on that object and the tag still has the recorded value. A tag under a configured key that the job didn't record (for example an `ontos_domain` set by hand) or whose value was changed outside Ontos is kept. Before, the job matched tags by one prefix computed from the enabled tag keys (`x_ontos_` when they shared none): with keys such as `ontos_domain` and `agent_readable` it no longer saw the tags it had written, and with a single key such as `ontos_domain` it also matched user tags such as `ontos_domain_team`. On that first run, recorded tags that are no longer desired are removed from linked objects, unchanged tags are no longer rewritten, and a tag write that fails is no longer recorded as delivered. An error on one object no longer stops the run, and a run that stops part way still records what it wrote. A delivery state that doesn't parse is copied to the `app_settings` key `uc_tag_sync_delivery_state.corrupt-<timestamp>` before it is replaced. While the delivery state can't be read or doesn't parse, a tag that already has the desired value is not recorded as the job's: it may have been set by hand. The cost is that a tag the job wrote before the state was lost stays on its object once that object loses its link. Tags the old logic wrote to objects that had already lost their last link are not in the delivery state and stay. What to check: run the job once with `dry_run=true` and read the `[DRY-RUN]` lines: `remove (recorded, will remove)` lists what the next run removes, `kept (customer-owned)` what it leaves alone. The job also warns when two enabled configs produce the same tag key.
+- **uc-tag-sync**: a linked Unity Catalog object that doesn't exist (dropped table, schema, catalog or column) is now skipped and reported instead of failing the run, so runs that were red only because of stale links now end green. A run where none of the linked objects is found (for example a renamed or deleted catalog) still fails, with a banner. A read the job isn't allowed to do (no `USE CATALOG`) still fails the object, also when it happens while removing the tags of an object that lost its link, and when the legacy tag scan can't read a catalog (those runs end red now). The delivery state is saved every 50 objects and on any abort, but a SIGKILL (for example an out-of-memory kill) can still lose the records of up to 49 objects, which the next run then treats as unrecorded. A skipped object keeps its delivery record; after 14 full runs in a row without finding it, the record is dropped with a log line, and tags it recorded are left as they are if the object comes back. The `Summary:` line gained `missing=<not found>/<linked objects tried>`, `failed_objects=` and `warnings=`; update anything that parses it. What to check: the `Skipped ... not found in Unity Catalog` lines of the next run, which list the links to fix or remove.
+- **workflows**: the Workflow Designer shows problems, not only errors. **Check** (next to Save) runs the validation without saving and lists its errors and warnings in a panel; a step a warning is about gets an amber ring, and clicking the entry selects it. Warnings don't block a save: `terminal_step_has_next`, `conditional_branch_missing` (a conditional with no step on a branch) and `unreachable_steps`. The stored trigger warnings (`stored_entity_type_unknown`, `stored_entity_type_unsupported`) show on the trigger node. The workflows list marks a workflow whose stored trigger has warnings. What to check: open the workflows with the badge, or Check the gates whose conditionals have no Fail step.
+- **audit**: a data product deprecated or retired through Ask Ontos or MCP (`update_data_product` with a status) is now audited as `DEPRECATE` / `RETIRE`, as the `change-status` route does; `DEPRECATE` carries the deprecation reason, sunset date and replacement. Before, the tool always wrote `CHANGE_STATUS` with only the product id and the new status, so audit log filters or alerts on `DEPRECATE` / `RETIRE` missed those changes. Other transitions are still `CHANGE_STATUS`.
+- **mcp**: the team, project, domain and tag tools (MCP and Ask Ontos) now apply the read rules of their REST routes to the caller. `search_teams` and `get_team` need Read-only on Teams, `search_domains` and `get_domain` Read-only on Data Domains, and `search_tags`, `get_tag` and `list_entity_tags` Read-only on Tags, as the matching `GET` routes; without it, the search tools return nothing and the get tools answer "not found". `search_projects` and `get_project` need Read-only on Projects and return only the projects `GET /api/projects` lists for the caller: everything for the admin groups, else the projects without an owning team or whose owning team has no domain, the projects assigned to one of the caller's teams, and those whose owning team shares a domain with one of the caller's teams. `global_search` drops the same projects and, as `/api/search`, keeps only rows of features the caller has Read-only on through their resolved roles: groups, email and team-role assignments, or the applied role override alone. A user without groups now gets what their other roles grant. Before, these tools answered any token with the tool's scope. An MCP client that calls with an API key and no forwarded user token has no user, so it now gets no projects, as `GET /api/projects` without a user; its other reads still follow its token's scopes. What to check: MCP integrations that list projects with an API key only (forward the user's token, on-behalf-of, instead), and roles without Read-only on Teams, Projects, Data Domains or Tags whose users rely on these tools in Ask Ontos.
+- **data-products, data-contracts, domains, compliance policies, concepts, collections**: deleting a product, contract, domain, policy, concept or collection now also deletes its notes, links, documents (and their volume files), cost items and tags, in the same transaction (#1431). Before, these rows stayed behind and a new entity that reused the id inherited them. Also, `tags: []` on a product or contract update now removes every tag (#1435). Before, `[]` was treated as no change, so a client that sent `"tags": []` to mean "leave the tags alone" now clears them; omit `tags` instead (a missing `tags` keeps the stored tags). What to check: integrations that delete these entities and expect their notes, links or documents to remain, and clients that send `"tags": []` on a product or contract update.
+- **workflows**: the two tags the shipped default workflows assign, `owner` (Naming Convention Validation, Data Contract Schema Validation) and `contains_pii` (PII Detection and Classification), are now created in the default tag namespace at startup, with the description the defaults use. Before, on an install without them, those Assign Tag steps found no tag and only updated the run context, so nothing was assigned. An existing tag with the same name is left as it is; on an existing install, check that the two tags in the default namespace have the description and status you expect.
+- **workflows**: an **Assign Tag** step whose tag is not in the tag catalog now fails with `tag_not_found`, leaves the entity unchanged and stores nothing; so does an Assign Tag step whose tag lookup or write errors. Before, they passed as *(context only)* and the tag went only into the run context, so a typo in the key or a database error looked like a successful assignment. Validate and Save now also warn about an Assign Tag key that is not in the catalog. What to check: Recent Executions of workflows with Assign Tag steps; add the missing tags to the catalog or fix the key.
+- **projects**: the project routes now apply the visibility of `GET /api/projects`. `GET /api/projects/{project_id}` and `GET /api/projects/{project_id}/teams`, `PUT` and `DELETE /api/projects/{project_id}`, `POST /api/projects/{project_id}/teams`, `DELETE /api/projects/{project_id}/teams/{team_id}` and `POST /api/user/request-project-access` answer 404, as for a missing project, when the caller doesn't see the project on the list; the write routes answer it before checking the caller's feature level, and an access request for such a project notifies nobody. `GET /api/projects/summary` (the project chooser's list of projects to join) leaves those projects out. `POST /api/user/request-project-access` also answers 404 for a missing project and 409 for a conflict, where it answered 500. A non-admin sees the projects without an owning team or whose owning team has no domain, the projects assigned to one of their teams, and those whose owning team shares a domain with one of their teams. A project whose owning team has no domain is now visible to every user also when no team in the workspace has a domain; before, such a project was then visible only to its teams' members, on the list, in `/api/search` and in the MCP project tools. `GET /api/user/projects` now returns every project only to the admin groups in `APP_ADMIN_DEFAULT_GROUPS`; before, any group whose name contained "admin" (for example `billing-admin-viewers`) got every project there, and `GET /api/data-products` and `GET /api/data-products/{product_id}/assets`, which take the caller's projects from the same place, gave such users the products of every project, versions not yet published included. The MCP tools `update_project` and `delete_project` (and Ask Ontos) refuse a project the caller doesn't see on the list with "not found", as the REST routes. What to check: users who request access to projects from the chooser outside their teams' domains; users with Admin on Projects through a role but not in `APP_ADMIN_DEFAULT_GROUPS`, who no longer read, edit or delete the projects they don't see on the list (add them to an admin group or to a project team); and users who relied on an "admin"-named group that isn't in `APP_ADMIN_DEFAULT_GROUPS`.
+- **roles**: new home section `JOURNEY` ("Journey home"). A role that has it gets the Find, Understand, Trust, Publish and Maintain home instead of the full overview; no existing role has it, so nothing changes until an admin selects it under Settings > Roles > Privileges > Home Sections. The role editor does not combine it with other home sections; for a role or group union that has it together with Data Curation or Discovery, those sections render below the journey. Clients that validate `home_sections` against a fixed list of values must accept `JOURNEY`. `GET /api/access-grants/my-requests` also takes an optional `status` filter (`total` counts the matching requests).
+- **data-contracts**: `primaryDomainId` sent alone on `PUT /api/data-contracts/{id}` now makes one of the contract's domains primary; before, it cleared every domain. A blank domain id (`primaryDomainId: ""`, `domainId: ""`, `""` in `domainIds`) is now refused with a 400 and the code `invalid_domain_identifier`, on create and update; before, it could clear the contract's domains. A `primaryDomainId` that is not one of the `domainIds` is now refused with a 400 and the code `primary_domain_not_in_domains` (before, it fell back silently to the first domain), and so is one sent alone that is not one of the contract's domains. `POST /api/data-contracts` now reads the camelCase fields of the create body (`apiVersion`, `domainIds`, `primaryDomainId`, `dataProduct`, `descriptionUsage`, `descriptionPurpose`, `descriptionLimitations`) as well as their snake_case aliases; before, only the snake_case aliases were read and the camelCase fields were dropped silently, so automation that sends them now gets a different stored value (for example, `apiVersion: 3.0.2` used to store the default `v3.1.0`). A create or update body that sends a field under both spellings (`domainIds` and `domain_ids`) now reads the camelCase one; before, the snake_case one won. What to check: automation that sends `primaryDomainId` alone to clear a contract's domains (send `domainIds: []` instead), that sends a blank id or a primary outside `domainIds`, or that creates contracts with camelCase fields.
+
+# Release Notes - v1.0.0 (2026-06-22)
+
+
+## ✨ Features
+
+- **lists**: list views keep their search, column filters, page and page size when you open an item and come back (Back, or a reload). Stored per list in the browser's localStorage, next to the sort order. The Data Products and Data Contracts "Show all versions" toggle and the Data Products "My Subscriptions" toggle, and the Asset Explorer name filter and page, are kept the same way. Stored filters for columns that no longer exist are dropped, and a stored page past the last page is clamped. Settings > Roles and Tags/Permissions, and Asset Reviews, now remember their sort order too (#966)
+- **maturity**: add configurable multi-level maturity assessment for data products and contracts
+- **term-mapping**: ontology term suggestion, AR-based review, inline suggester
+- **semantic-models**: humanize RDF source labels across UI
+- **auth**: add DATABRICKS_CONFIG_PROFILE OAuth U2M fallback for local dev
+- **asset-reviews**: give review requests a human-readable title
+- **copilot**: make Ask Ontos sidebar resizable and align header
+- **workflows**: add on_behalf_of + consumer_principals descriptors; UX polish
+- **copilot**: instruct the LLM on multi-language handling (#280)
+- **copilot**: ground Ask Ontos in concept docs (#280)
+- **marketplace**: add Go to Details button to info dialog
+- **frontend**: add webhook template-variable inspector to workflow designer
+- **workflows**: add template-variable inspector endpoint and registry
+- **workflows**: enrich DP trigger entity_data with output_ports + catalogs
+- **approvals**: surface request details in notifications and approval dialog
+- **semantic-links**: support linking concepts/properties to Assets
+- **ui**: bespoke skeletons for home, settings, canvas pages (refs #297, part 4/4)
+- **ui**: extend skeleton library with layout-matched helpers (refs #297, part 1/4)
+- **ontology**: async generation with DB-persisted run history (#338)
+- **marketplace**: add data quality badge to product tiles
+- **ui**: runtime-configurable display name and favicon (#240)
+- consolidate Team and Ownership model (PRD implementation)
+- **roles**: seed default group bindings to match test personas
+- **versioning**: role-aware family collapse, family-latest resolver, EntityVersionPicker (PRD #442 phase 3) (#467)
+- **versioning**: list-view collapse with include_history toggle (Phase 2) (#447)
+- **versioning**: unified version family for contracts and products
+- **testing**: runtime user-persona impersonation via X-Test-* headers
+- **settings**: clean up Jobs page, drop dead toggle, POC dirty-tracking action bar
+- **comments**: post-time project picker in composer (#326 follow-up)
+- **comments**: role audience parity with workflows (#326)
+- **workflows**: KeyValueEditor UX — explicit add/edit + validation (#401 follow-up)
+- **workflows**: unified workflow list + Process/Approval clarity (#279, #277)
+- **workflows**: webhook step extra parameters for UC HTTPConnection (#401)
+- **workflows**: filter approver roles by approval_entity (#161)
+- **directory**: Phase 4 — Workflow Designer custom principals + DC wizard wiring
+- **directory**: add Lakebase + File providers
+- **directory**: Phase 3 — Reviews / MDM / Tags / Teams / DP+DC team-member
+- **directory**: Phase 2 — Roles + Entitlements + Comments
+- **workflows**: preview wizard + tame Recent Executions error column
+- **directory**: Phase 1 frontend — Settings tab + PrincipalPicker
+- **directory**: backend foundation for Phase 1 (Directory + Entra)
+- **settings**: granular per-subpage permissions and grouped permissions UI
+- **e2e**: add 104-test CUJ regression suite with multi-persona support
+- **concepts**: full-page browser/detail, links, neighbourhood, robust ontology save
+- **data-catalog**: server-side pagination, asset columns, hierarchy filters, expanded search
+- **data-products**: scope list + update by project/team/draft-owner ownership
+- **alembic**: add workflow_version migration for agreements
+- **access-grants**: enrich entity_data with underlying-DP fields at trigger time
+- **workflows**: trigger picker shows required permission inline
+- **workflows**: rename picker labels (Fires on / Applies to) + access_grant display override
+- **workflows**: trigger-picker UX polish
+- **workflows**: grouped trigger picker + entity-type multiselect
+- **workflows**: canonical trigger labels in workflow-labels.ts
+- **workflows**: add GET /api/workflows/trigger-types catalog endpoint
+- **workflows**: wire unified primary editor + scroll the step config sheet
+- **workflows**: unify Primary field into required-fields editor + validate
+- **workflows**: in-UI editor for user_action required_fields
+- **workflows**: portable workspace dropdown via options_endpoint on user_action
+- **workflows**: wire approval wizard for all for_request_* triggers (Path B)
+- **assets**: scope Data Consumer asset visibility to DP-linked assets (#347)
+- **knowledge-graph**: add interactive controls for layout density and labels
+- **demo-data**: split demo data into 5 standalone vertical presets
+- **workflows**: on_first_access trigger + per-user consent (replaces welcome disclaimer)
+- **workflows**: on_behalf_of as in-wizard step type for clean audit trail
+- **workflows**: subscribe on behalf of group/SP + consumer_groups + resolver fix
+- **settings**: configurable welcome disclaimer with browser-flag tracking
+- **workflows**: conditional field visibility in schema-driven panels
+- **workflows**: complete all 25 PRD #242 user stories
+- **workflows**: real PDF generation, clean tab filters, UI polish
+- **workflows**: PDF download + in_app delivery for approval agreements
+- **workflows**: add type badge to execution rows in Recent Executions
+- **workflows**: show approval sessions on workflows page
+- **workflows**: clickable stat cards + type badge on new workflows
+- **workflows**: non-visual step handlers + default subscription workflow (#242)
+- **workflows**: cross-workflow variable propagation (#291)
+- **workflows**: immutable workflow snapshot on approval sessions (#242)
+- **workflows**: wizard renderers + validation for new approval step types (#242)
+- **workflows**: add grant_permissions step type (#292)
+- **workflows**: approval step catalog with 6 new step types (#242)
+- **workflows**: unified list with type filter, designer type selection (#279)
+- **workflows**: UX clarity for process vs approval workflows
+- **frontend**: grouped role dropdown and is_approver toggle for business roles
+- **backend**: add business roles to workflow approver/recipient resolution
+- **frontend**: add UI validation for unsupported trigger-entity combinations
+- **backend**: wire missing workflow triggers across entity lifecycle
+- **semantic-models**: RDF display titles, serialization, and graph i18n
+- **knowledge-graph**: add label toggle, property shapes, and language-aware labels
+- **contracts**: persist and surface ODCS v3.1.0 relationships, team metadata, and stable IDs
+- **startup**: graceful degradation for database and workspace client failures
+- **frontend**: add edge selection, deletion, and reconnection in workflow editor
+- **lakebase**: support autoscale Lakebase OAuth alongside provisioned instances
+- **contracts**: adopt ODCS v3.1.0 JSON schema
+- **i18n**: add locale-aware formatting for ontology-derived labels
+- **lifecycle**: wire certification and publication into request dialogs, workflows, and marketplace
+- **lifecycle**: decouple status, certification, and publication into orthogonal dimensions
+- **home**: improve Discovery section with working subscriptions
+- **home**: reorganize My Actions section with grouped quick actions
+- **home**: enhance Concepts tile with collection breakdown and reorder overview tiles
+- **home**: add status breakdowns and compliance trend to overview tiles
+
+## 🐛 Bug Fixes
+
+- **home**: the Self-Service buttons on the home page stay disabled until the user's teams have loaded. Before, a click during loading skipped the team membership check and opened the dialog.
+- **comments**: the comment and change timeline shows a placeholder until it has loaded, instead of briefly showing "No comments yet". It also no longer shows the previous entity's entries while another entity's load.
+- **search**: in the knowledge graph search, the resource details show an error when they can't be loaded. Before, they stayed on "Loading…".
+- **data-contracts**: the Self-Service dialog's Create button no longer shows "Working…" while the dialog loads its default catalog and schema.
+- **ui**: lists and pickers that open from a popover inside a dialog can be clicked again, such as the contract list of a deliverable's **Link contract** dialog. Before, the list showed over the dialog but clicks went to the dialog under it: the lockfile held several copies of `@radix-ui/react-dismissable-layer`, and a dialog only lets through the layers of its own copy. The frontend now pins one copy, 1.1.19, with an npm override. Components that used another copy now use 1.1.19 too: DropdownMenu and NavigationMenu (1.1.11 before), Dialog, Toast and Tooltip (1.1.17 before)
+- **assets, concepts**: the Schema Importer breadcrumb shows where it was opened from again: Assets for `/schema-importer`, Concepts > Define for `/concepts/import`. Before, it showed only Home > Schema Importer. The Ontology Generator breadcrumb is now translated.
+- **assets**: creating, renaming or deleting an asset through `/api/assets` updates the global search index again. The routes used an AssetsManager without the search manager, so the index was not updated until a rebuild. Bulk import now indexes the assets it wrote, in one batch after the import commits, and a failed import leaves no index entries.
+- **workflows**: decided workflow approvals leave My actions on the home page, also when the approver had opened the notification or the approval was resumed or cancelled elsewhere. A reviewer's read access to the entity through an approval ends once that approval is decided (on a require-all step, only the targets still pending keep it)
+- **data-contracts**: the domains picked when creating a contract are saved. Before, the create request dropped them (`domainIds` / `primaryDomainId` were read only under their snake_case names). `POST /api/data-contracts` now reads every field of the create body by its name as well as by its snake_case alias, so `dataProduct` and `apiVersion` sent by name are stored too (before, they were dropped and `apiVersion` defaulted to `v3.1.0`). Contracts created from **Link contract > Create New Contract** now get `apiVersion` `v3.1.0` (the dialog sent `3.0.2`, without the `v`). On `PUT /api/data-contracts/{id}`, `apiVersion` and the domain fields omitted or `null` keep the stored value, and `domainIds: []` clears the domains; `primaryDomainId` sent alone now makes one of the contract's domains primary (before, it cleared all of them) and is refused (400) for a domain the contract doesn't have. A domain field counts as sent when it is present and not `null`: an empty identifier (`primaryDomainId: ""`, `domainId: ""`, `""` in `domainIds`) is refused with a 400 and the code `invalid_domain_identifier` instead of clearing the contract's domains, and the modern fields win over the legacy `domainId` (`domainIds: []` with a `domainId` clears the domains; `domainIds` or `primaryDomainId` with a `domainId` ignore the `domainId`). A `primaryDomainId` that is not one of the `domainIds` is refused with a 400 and the code `primary_domain_not_in_domains` (before, it fell back to the first domain, or to none for `[]`), as when it is sent alone, and a blank legacy `domain` name is refused like the other identifiers. These checks apply to the REST create and update (and the assistant's tools); the ODCS file upload and import keeps its lenient reading of `domainIds`, `domainId` and `domain` (an empty value counts as not sent there)
+- **settings**: redact secret-shaped keys in update_settings log line (#557)
+- **data-products**: surface proposed products in the steward review queue (#556)
+- **data-products**: actually gate consumer reads of unpublished products (#554)
+- **ontology**: persist concept_type and property metadata in RDF (#540)
+- **data-products**: transition status on request-certify (#549)
+- **contracts**: hide New Contract action for Data Consumer (#546)
+- **catalog-commander**: allow applying a tag to a selected table (#545)
+- **connectors**: Snowflake connector credential fields (#544)
+- **estate-manager**: estate detail route 404 (#543)
+- **contracts**: require a schema before proposing a contract for review (ONT-NEG-005) (#534)
+- **semantic-models**: hide internal graphs from RDF Sources (#524)
+- **compliance**: drop id requirement from POST body (#235) (#537)
+- **semantic-models**: switch concept_iri routes to ?iri= to survive %2F%2F path collapse (#536)
+- **data-products**: gate direct reads of unpublished products (NEG-011) (#535)
+- **contracts**: reject a duplicate contract name within the same domain (#533)
+- **data-products**: require a deliverable before requesting certification (#532)
+- **data-products**: make products editable by creator and feature admins (#531)
+- **contracts**: allow approving a contract directly from proposed (#530)
+- **contracts**: surface proposed contracts to stewards; drop dead review stub (#529)
+- **contracts**: persist column-level data quality rules (#528)
+- **contracts**: make a creator's own draft discoverable (#527)
+- **glossary**: allow choosing collection in Create Concept dialog (#526)
+- **rbac**: unblock default-role seeding for tightened implicit features
+- **ci**: repair type-check and backend/frontend test failures on main
+- clear quick-win + test-cleanup SonarQube criticals
+- resolve all 11 SonarQube blocker issues
+- **alembic**: merge aa1_term_mapping, c1_maturity, g3_review_title heads
+- **term-mapping**: surface inline suggestions in concept picker
+- **term-mapping**: asset entity_type accepts cleanly + dialog pre-checks Databricks taxonomy when no customer ontologies are loaded
+- **term-mapping**: FK types must match data_asset_reviews String PKs
+- **databricks**: serialize catalog type enums as values
+- **concepts**: remove duplicate Create buttons and dead Upload button
+- restore upstream list_products(include_history) + expand groups in FE test
+- **copilot**: replace undefined _DEFAULT_HANDBOOK_DIR in resolve-failure log
+- **copilot**: stop echoing the user's question at the start of responses
+- **copilot**: hide three-tier confidence labels from user-visible response
+- **copilot**: strip internal citation comments from user-visible response
+- **copilot**: make search_ontos_concepts path resolution layout-agnostic
+- **ui**: interpolate shortName in LLM Search title (refs #240)
+- **frontend**: add search + fix copy button overlap in template-vars inspector
+- **workflows**: key on_request_access descriptors on access_grant not data_product
+- repair failing CI checks (type-check, backend event loop, pr-title-lint) (#503)
+- **ui**: replace spinners and loading text with skeletons (refs #297, part 3/4)
+- **ui**: tune column counts and migrated detail skeletons (refs #297, part 2/4)
+- **ui**: recover from stuck Radix body pointer-events lock
+- **ui**: unify skeleton placeholders to match rendered content shape (#297)
+- **demo-data**: complete schemas, add Column assets, dedupe, and add DQ checks
+- **alembic**: rebase g2 ontology_generation_runs onto j1 head
+- **frontend**: handle DB-down in dev + fix root layout horizontal overflow
+- **demo-data**: add version_family_id to data_contracts/data_products seeds
+- **authz**: decouple Ontos admin from settings:ADMIN (#404) (#458)
+- **contracts**: make DataContractRead.model_validate accept ORM rows (#455) (#457)
+- **security**: revert PermissionChecker on demo-data endpoints
+- **security**: close residual auth gaps in settings / connections / tags / schema-import
+- **workflows**: apply path_suffix in inline webhook mode (#401 follow-up)
+- **workflows**: revert inline tab subtitles + sync trigger node with picker state
+- **contracts**: accept ODCS v3.1.0 transformSourceObjects array
+- **navigation**: keep Home link visible on home page (#425)
+- **e2e**: seed certification levels on fresh DB and route workflow-editor tests to a typed designer (#423)
+- **alembic**: create process_workflows tables if missing on old DBs
+- **e2e**: resolve all pre-existing test failures to run clean locally
+- **test**: add pytest-asyncio to dev env (#415)
+- **data-catalog**: drop unused Database icon import
+- **workflows**: relax handle-approval outer gate to notifications:READ_ONLY
+- **workflows**: per-execution authz on handle-approval; gate -> notifications:RW
+- **data-products**: admin cascade-bypass uses Ontos role, not just workspace group
+- **data-products**: clone_product_for_new_version — repair schema drift
+- **workflows**: resolve business-role approvers via underlying entity for proxy triggers
+- **workflows**: dispatch single-workflow GET by trigger + wizard uses it
+- **perms**: drop two read-only gates that 403 the wizard for end users
+- **settings**: tolerate stale feature_ids in role permissions
+- **workflows**: per-trigger permission dispatch on wizard endpoints
+- **data-products**: exclude_unset on PUT so partial updates preserve unmodified fields
+- **data-products**: declare draft_owner_id / base_name / change_summary on Create + Update schemas
+- **data-products**: coerce UUID -> str on OutputPort.deliveryMethodId
+- **data-products**: preserve project_id on POST /api/data-products
+- **data-products**: preserve output-port delivery_method_id on partial updates
+- **roles**: membership-scoped role switcher + backend hardening
+- **schema-importer**: expand functions/MVs/streaming tables; preserve source-system labels
+- **settings**: restore skipped accumulator and demo-foundation DELETEs in clear_demo_data
+- **data-products**: restrict Link Asset picker to ontology-supported deliverable types
+- **auth**: diagnose why deployed app falls back to SP path; add OBO scopes to manifest
+- **auth**: explicitly request groups attribute on SCIM users.list
+- **test**: non-null assert PUT init arg in data-product-create-dialog test
+- **auth**: resolve real SCIM groups in /api/user/details, not just email
+- **workflows**: expose on_first_access trigger in designer dropdown + fix SelectContent overflow
+- **data-products**: wire ConsumerGroupsPicker into the live edit/create dialog
+- **workflows**: document and harden business-role resolution in recipient display
+- **workflows**: map for_* triggers in SUPPORTED_TRIGGER_ENTITY_MAP
+- **data-products**: hoist wizard fields to top-level payload before submit
+- **data-products**: hide form fields when wizard is configured for request
+- **data-products**: null-safety in change-impact analyzer for products without team/description/support
+- **settings**: make clear_demo_data resilient to dropped legacy tables (#342)
+- **data-products**: default request-type to 'access' via configurable prop
+- **alembic**: revert h1 body + add h3 for consumer_principals rename
+- **alembic**: correct g1 down_revision phantom parent
+- **workflows**: on_subscribe entity_type=DATA_PRODUCT, not SUBSCRIPTION
+- **pdf**: render co-signers as readable text instead of dict repr
+- **workflows**: smart-skip /agreements auto-append when path already ends in it
+- **workflows**: close PRD #242 gaps — checklist cap + co_signers delivery
+- **workflows**: thread on_behalf_of through wizard auto-subscribe path
+- **welcome-disclaimer**: change title to 'Before you continue'
+- **workflows**: mirror volume-write fix on PDF download endpoint
+- **workflows**: persist agreement PDFs to UC Volumes via Files API
+- **workflows**: hide email channel from UI + non-blocking validator (out of scope v1)
+- **workflows**: PDF writes to Volume from step config, shows version
+- **workflows**: show workflow version in PDF title and signature block
+- **workflows**: flatten approval result_data for intuitive variable paths
+- **workflows**: grant_permissions — fix target resolution + SDK compat
+- **workflows**: add descriptions to generate_pdf + persist_agreement schemas
+- **workflows**: add user-friendly tooltips to grant_permissions schema
+- **workflows**: Default Workflows count respects type filter
+- **workflows**: Recent Failures filter includes cancelled/abandoned sessions
+- **workflows**: only expose PDF download for workflows with generate_pdf step
+- **workflows**: convert fpdf2 bytearray to bytes for Response
+- **deps**: add defusedxml hash for fpdf2 transitive dependency
+- **workflows**: remove always-visible tab subtitles
+- **workflows**: descriptive spinner messages + grant_permissions banner
+- **workflows**: PDF downloads as file, excludes non-visual steps
+- **workflows**: defer onComplete until user closes completion screen
+- **workflows**: auto-detect scroll-to-end for short legal documents
+- **workflows**: wizard completion UX — progress dots, PDF download, notification link
+- **workflows**: PDF download button, markdown rendering, grey-out gaps
+- **workflows**: show Complete button on last visual step before pass/fail
+- **alembic**: merge both aa9/e2 head revisions in g1 snapshot migration
+- **auth**: include user email as implicit group for role matching
+- style tweaks + remove mock user + add LAKEBASE_INSTANCE_NAME
+- **migrations**: guard quality_items migration against duplicate table
+- **database**: resolve Lakebase endpoint from branch in fallback path
+- **config**: add LAKEBASE_INSTANCE_NAME fallback for SDK compat
+- **database**: Lakebase SDK compat + LAKEBASE_INSTANCE_NAME fallback + IF NOT EXISTS
+- commit singleton session mutations to prevent data loss on restart
+- **settings**: use requester_email in role-request decision audit (#66)
+- **frontend**: webhook Mode dropdown shows correct value after selecting UC Connection
+- **schema-importer**: stop recursive schema listing under table nodes
+- **alembic**: merge aa9_is_approver and e2_semantic_display_name heads
+- **frontend**: remove internal helper text from approvers dropdown
+- deployment fixes for Lakebase Autoscaling and app permissions (#236)
+- **apps**: use postgres_spec for Lakebase Autoscaling manifest
+- **frontend**: add onConnect handler for workflow edge creation in editor
+- **demo-data**: add missing publication_scope column to INSERT statements
+- **schema-importer**: prevent full catalog import and add ancestor controls
+- **workflows**: fix script step handlers and add tests (#83)
+- **workflows**: fix tag step handlers and add tests (#82)
+- **ci**: add TESTING env var for backend static dir skip, cache Playwright browsers
+- remove unused Page import in cuj-0-setup.spec.ts
+- **tests**: update wizard dialog tests for InferFromAssetDialog refactor
+- **frontend**: resolve remaining TypeScript errors and update test for renamed button
+- resolve 7 TypeScript errors from main merge
+- **frontend**: resolve all TypeScript errors and failing tests
+- **frontend**: resolve TypeScript errors breaking vite build
+
+## 📚 Documentation
+
+- **prds**: add four new product requirement drafts
+- **term-mapping**: cross-link PRD known-gaps to filed follow-up issues (#485, #486)
+- **term-mapping**: i18n the 4 new components + canonical post-impl PRD
+- **concepts**: add installation-and-troubleshooting corpus (#280)
+- **concepts**: add grounding corpus for Ask Ontos (#280)
+- **alembic**: document <letter><number> revision-id convention
+- trim and realign CLAUDE.md and .cursor/rules/
+- **security**: clarify why /api/health/retry is intentionally ungated
+- correct repository URL to databrickslabs/ontos
+- **directory**: ship sample principals CSV + contributor docs for file provider
+- **setup**: fix broken TOC and inline anchor links
+- **prd**: add Governance Event Stream PRD
+- **prd**: amend Entra PRD with Directory abstraction + multi-provider scope
+- **contributing**: document private npm mirror lockfile workflow (#411)
+- **plan**: add directory lookup and principal picker plan
+- **workflows**: add reference grant_permissions seed for on_request_access
+- add coverage and CI status badges to README (#346)
+- **deploy**: document UC grants required for app SP for Volume PDF writes
+- add approvals inbox gap to v1 design decisions
+- add approval workflows v1 design decisions and scope
+- **prds**: add batch of PRDs for upcoming features (#336)
+- add troubleshooting for OAuth scope change issues (#288)
+- add setup guide
+
+## ⚡ Performance
+
+- **e2e**: move demo-data load/clear to playwright global hooks (#426)
+- **data-catalog**: eliminate N+1 in _get_asset_child_columns
+- **workflows**: client-side type filtering for instant tab switching
+
+## ♻️ Refactoring
+
+- **rbac**: consolidate role permissions and restructure role editor
+- **copilot**: rename concepts → handbook to free up the "Concept" namespace (#280)
+- **copilot**: move system_prompts to tools/ (#280)
+- **details**: consolidate entity details header band
+- **workflows**: rename previewWorkflow → previewingWorkflow
+- **data-catalog**: address review nits
+- **assets**: move DP asset-scoping into manager + repos
+- **data-products**: consumer_groups → consumer_principals (typed)
+- **routes,executor**: move business logic out of routes into managers
+- **workflows**: fire on_subscribe trigger from manager, not route
+- **workflows**: merge approval sessions into Recent Executions
+- **backend**: extract fire_trigger_safe helper to eliminate repetitive try/except blocks
+- **home**: hide home button and breadcrumbs on home page
+
+## 🧪 Testing
+
+- **fixtures**: add ODCS/ODPS test data matrix with Ontos extensions (#525)
+- raise frontend coverage past 10% and fix coverage badge resolution (#506)
+- **workflows**: cover entity_data enrichment, registry, and inspector
+- **comments**: update audience.test.ts for the new ParsedAudience shape
+- **workflows**: extract preview walker as pure helper + add unit tests
+- **data-catalog**: cover merge/dedup, search matcher, pagination, filters
+- **workflows**: pin TriggerType enum wire values
+- **data-products**: extract pure helpers and add tests to clear 25% function-coverage gate
+- move wizard_manager tests to CI-discovered testpath
+- add unit tests for AgreementWizardManager read methods
+- **e2e**: prod-like coverage for subscribe-on-behalf + on_behalf_of step (real groups, full chain)
+- **e2e**: fix nested-JSON haystack + extend webhook poll to 30s
+- **e2e**: correct cross-workflow wiring step shape + subscribers route
+- **e2e**: codify approval -> process workflow wiring
+- **e2e**: comprehensive E2E for approval workflows v1 UX (PRD #242)
+- **e2e**: fix PDF tests for FlateDecode compressed content
+- **e2e**: update PDF test for real PDF output via fpdf2
+- **e2e**: add 7 more tests for PDF, agreements, delivery, defaults
+- **e2e**: expand approval workflow tests to full step coverage
+- **e2e**: add approval workflow E2E tests + fix snapshot migration
+- **backend**: add unit tests for business role approver resolution
+- **backend**: add trigger wiring integration tests
+- **frontend**: add unit and E2E tests for workflow edge management
+- **workflows**: add end-to-end integration tests for workflow pipeline
+- **workflows**: add notification channels and email tests (#81)
+- **workflows**: add message templating tests (#80)
+- **workflows**: add publish/unpublish trigger tests (#79)
+- **workflows**: add status transition gating tests (#78)
+- **mcp**: add end-to-end test script for MCP server endpoint
+
+## 🔧 Maintenance
+
+- hide alpha surfaces and mockup connectors from V1 UI (#553)
+- **deps**: bump amannn/action-semantic-pull-request (#501)
+- **term-mapping**: unblock CI + add review-spawn notification + tests
+- **tests**: scrub customer name from test docstrings
+- ignore local docs/research folder
+- **deps**: bump codecov/codecov-action from 6.0.1 to 7.0.0 (#510)
+- **deps**: bump actions/checkout from 6.0.2 to 6.0.3 (#500)
+- **deps**: bump astral-sh/setup-uv from 8.1.0 to 8.2.0 (#502)
+- **ui**: remove unused Loader2/t imports after skeleton migration
+- **deps**: bundle frontend dependency bumps (#468)
+- **deps**: bump codecov/codecov-action from 5.5.4 to 6.0.1 (#381)
+- **deps**: bump @hookform/resolvers in /src/frontend (#386)
+- drop accidental node_modules symlink from prior commit
+- **deps**: bump databricks-sql-connector from 4.2.5 to 4.2.6 in /src (#305)
+- **deps**: bump psycopg2-binary from 2.9.11 to 2.9.12 in /src (#364)
+- **deps**: bump zustand from 5.0.5 to 5.0.13 in /src/frontend (#361)
+- **deps**: bump filelock from 3.25.2 to 3.29.0 in /src (#363)
+- **deps**: bump @radix-ui/react-dialog in /src/frontend (#360)
+- update yarn.lock for @radix-ui/react-slider
+- **deps**: bump @radix-ui/react-popover in /src/frontend (#359)
+- **deps**: bump python-multipart from 0.0.24 to 0.0.27 in /src (#307)
+- **settings**: extract ROLE_NOT_FOUND constant
+- regenerate requirements lockfiles
+- genericize developer-specific defaults in E2E test scripts
+- **p3**: drop redundant SCIM cache, lower settings-load logs to DEBUG, doc clarifications
+- scrub customer-identifying references
+- **deps**: bump uvicorn from 0.44.0 to 0.46.0 in /src (#308)
+- **deps**: bump pydantic from 2.7.4 to 2.13.3 in /src (#304)
+- **deps**: bump @radix-ui/react-scroll-area in /src/frontend (#320)
+- **deps**: bump react-dropzone from 14.3.8 to 15.0.0 in /src/frontend (#319)
+- **deps**: bump @emotion/styled in /src/frontend (#321)
+- **deps**: bump @types/node from 20.17.51 to 25.6.0 in /src/frontend (#322)
+- **deps**: bump @headless-tree/core in /src/frontend (#306)
+- **deps**: bump @radix-ui/react-progress in /src/frontend (#302)
+- **deps**: bump recharts from 2.15.3 to 2.15.4 in /src/frontend (#301)
+- **deps**: bump @radix-ui/react-slot in /src/frontend (#299)
+- **deps**: bump react-syntax-highlighter in /src/frontend (#298)
+- **deps**: regenerate transitive lockfiles for Python 3.10 (#276)
+- **deps**: bump numpy from 2.2.6 to 2.4.4 in /src (#274)
+- batch dependency updates + fix yarn.lock registry URLs for CI (#228)
+- remove binary artefact
+- fix wrongly named section header
+- set version to v0.6.1
+
+## 🔄 Other
+
+- pin actions/checkout to full commit SHA in back-merge workflow (#552)
+- add back-merge workflow to sync main into development (#548)
+- run required checks on merge_group for merge queue (#538)
+- add CODECOV_TOKEN to coverage uploads on protected branches (#512)
+- pin action-semantic-pull-request to v5.5.3 SHA
+- lint pull-request titles against Conventional Commits
+- **ci**: enforce single-head Alembic migration history on PRs
+- extract JFrog auth + Python/Node setup into composite actions (#372)
+- **codecov**: fix flag path mapping so frontend coverage is reported (#370)
+- **coverage**: collect backend/src/tests/unit/ and ratchet gate to 30% (#344)
+- drop [skip ci], use PAT so auto-commit re-triggers CI (#314)
+- auto-commit regenerated lockfiles on PRs instead of failing (#313)
+- enable 80% coverage gates (frontend + backend) (#309)
+- **e2e**: run Playwright with 2 workers to avoid 20-min timeout (#310)
+- pin all transitive Python deps with SHA-256 hashes (#227)
+- use protected runner group, pin remaining deps
+- pin Python dependencies to exact versions
+- remediate GHA supply chain security findings
+- Merge pull request #105 from dfanesiDB/main
+- Add CODEOWNERS requiring ontos-maintain review on all PRs
+- refactor!: remove legacy Dataset entity in favor of ontology-driven Assets
+- restrict E2E to main-only, skip failing tests in CI, fix static dir error
+- enable E2E tests in GitHub Actions with PostgreSQL and mock workspace client
+- add frontend build check to catch broken builds
+- Fix React Hooks violation in tile rendering
+- Remove mock data from ComplianceTrendMini component
+- Add proper empty state fallbacks for all tile customData
+- Implement modular Overview tiles architecture

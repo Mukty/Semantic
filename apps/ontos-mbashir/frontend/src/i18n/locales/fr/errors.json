@@ -1,0 +1,37 @@
+{
+  "notFound": {
+    "title": "404 - Page Non Trouvée",
+    "message": "La page que vous recherchez n'existe pas ou a été déplacée.",
+    "backHome": "Retour à l'Accueil"
+  },
+  "unauthorized": {
+    "title": "401 - Non Autorisé",
+    "message": "Vous n'avez pas la permission d'accéder à cette ressource.",
+    "login": "Se Connecter"
+  },
+  "forbidden": {
+    "title": "403 - Interdit",
+    "message": "Vous n'avez pas les permissions requises pour accéder à cette page.",
+    "contact": "Contactez votre administrateur pour obtenir l'accès."
+  },
+  "serverError": {
+    "title": "500 - Erreur Serveur",
+    "message": "Quelque chose s'est mal passé de notre côté. Veuillez réessayer plus tard.",
+    "retry": "Réessayer"
+  },
+  "generic": {
+    "title": "Erreur",
+    "message": "Une erreur inattendue s'est produite.",
+    "retry": "Réessayer"
+  },
+  "assetAccess": {
+    "readDenied": "Vous n'avez pas accès à cet actif. Pour le consulter, il faut un accès en lecture/écriture aux Actifs ou l'accès à un produit de données auquel il appartient.",
+    "writeDenied": "Modifier les notes, liens, documents et coûts d'un actif nécessite un accès en lecture/écriture aux Actifs.",
+    "notFound": "Actif '{{assetId}}' introuvable."
+  },
+  "internalError": "Une erreur inattendue s'est produite. Les détails se trouvent dans le journal du serveur (id de l'erreur {{errorId}}).",
+  "userTokenRequired": "Cette requête nécessite votre jeton d'accès Databricks, et aucun n'a été reçu. Rechargez la page ; si le problème persiste, demandez à un administrateur d'activer l'autorisation utilisateur pour l'application.",
+  "subscription": {
+    "productNotSubscribable": "Impossible de s'abonner à « {{productName}} » : son statut est « {{status}} ». Seuls les produits actifs acceptent de nouveaux abonnements."
+  }
+}

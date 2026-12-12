@@ -1,0 +1,406 @@
+{
+  "title": "Welcome to {{appName}}",
+  "tagline": "Manage business glossary, data contracts, data products, personas, and more",
+  "essentials": {
+    "tagline": "Find, understand and trust your data, then publish and maintain what you own.",
+    "consumer": {
+      "title": "Use data",
+      "description": "Start from the tables your team already has in Unity Catalog."
+    },
+    "producer": {
+      "title": "Share data",
+      "description": "Document the assets you own and get them reviewed."
+    },
+    "find": {
+      "title": "Find",
+      "description": "Search assets and concepts, or browse the catalog.",
+      "placeholder": "Search tables, assets and glossary terms...",
+      "browseCatalog": "Browse the Data Catalog"
+    },
+    "understand": {
+      "title": "Understand",
+      "description": "See what an asset is and what its terms mean.",
+      "assets": "Assets",
+      "assetsDescription": "Tables, views and other assets with their metadata."
+    },
+    "trust": {
+      "title": "Trust",
+      "description": "Review status of assets and where the data lives today.",
+      "empty": "No asset has been reviewed yet.",
+      "openReviews": "Open Asset Reviews"
+    },
+    "publish": {
+      "title": "Publish",
+      "description": "Your assets that still lack documentation or a review.",
+      "noAssets": "You don't own any asset yet.",
+      "allDone": "All your assets are documented and have a review request.",
+      "noGapsLoaded": "No gaps in the assets loaded so far.",
+      "noDescription": "No description",
+      "noReview": "No review request",
+      "more": "Showing {{shown}} of your {{total}} assets.",
+      "loadMore": "Load more",
+      "pageSize": "Per page",
+      "requestReview": "Request a review"
+    },
+    "maturity": {
+      "title": "Tables below the first level",
+      "description": "Your tables and views whose latest maturity evaluation reached no level.",
+      "empty": "None of your evaluated tables is below the first level.",
+      "more": "Showing {{shown}} of {{total}}.",
+      "error": "Couldn't load your tables below the first level."
+    },
+    "maintain": {
+      "title": "Maintain",
+      "description": "Your open requests and reviews.",
+      "myRequests": "My pending requests ({{count}})",
+      "noRequests": "No pending requests.",
+      "openMyRequests": "Open My Requests",
+      "myReviews": "My open asset reviews ({{count}})",
+      "noReviews": "No open asset reviews."
+    },
+    "notices": {
+      "reviewsTruncated": "Only the {{count}} most recently created review requests are read, so these counts and gaps may be incomplete.",
+      "loadError": "Could not load this data.",
+      "retry": "Retry"
+    }
+  },
+  "search": {
+    "placeholder": "Search for data products, glossary terms, contracts..."
+  },
+  "overview": {
+    "title": "Overview",
+    "loading": "Loading...",
+    "noData": "No overview data available for the selected feature previews or your permissions.",
+    "error": "Error",
+    "tiles": {
+      "compliance": {
+        "title": "Compliance",
+        "description": "Current compliance score",
+        "notAvailable": "N/A"
+      },
+      "dataContracts": {
+        "title": "Data Contracts",
+        "description": "Active contracts"
+      },
+      "dataProducts": {
+        "title": "Data Products",
+        "description": "Total data products"
+      },
+      "semanticModels": {
+        "title": "Concepts",
+        "description": "Business terms and definitions"
+      },
+      "estates": {
+        "title": "Estates",
+        "description": "No estates configured",
+        "lastSync": "Last sync: {{date}} ({{status}})",
+        "syncStatus": {
+          "success": "success",
+          "failed": "failed",
+          "in_progress": "in progress",
+          "unknown": "unknown"
+        }
+      }
+    }
+  },
+  "complianceTrend": {
+    "title": "Compliance Trend",
+    "period": "Last 30 days",
+    "loading": "Loading compliance data...",
+    "error": "Error loading trend data: {{error}}",
+    "noData": "No compliance data available for the selected period.",
+    "chartLabel": "Compliance Score"
+  },
+  "noAccess": {
+    "message": "You currently don't have a specific role assigned.",
+    "action": "To access features, please",
+    "link": "request access to a role",
+    "contactAdmin": "Please contact an administrator to request access to the application."
+  },
+  "requestRoleSection": {
+    "title": "Roles",
+    "cardTitle": "Available Roles",
+    "description": "You currently have no application roles assigned. Select a role below to request access and get started.",
+    "info": "After submitting a request, an administrator will review it and you will be notified of the decision via the notification bell.",
+    "noDescription": "No description available",
+    "requestAccess": "Request Access",
+    "moreRoles": "And {{count}} more roles available..."
+  },
+  "myActions": {
+    "title": "My Actions",
+    "approvals": "Approvals"
+  },
+  "approvalOverdue": {
+    "badge": "Overdue",
+    "hint": "Waiting past its time limit; the approvers and the requester were reminded."
+  },
+  "quickActions": {
+    "title": "Quick Actions",
+    "loading": "Loading...",
+    "noActions": "No actions available.",
+    "actions": {
+      "browseProducts": "Browse Data Products",
+      "browseGlossary": "Browse Concept Browser",
+      "createProduct": "Create Data Product",
+      "defineContract": "Define Data Contract",
+      "reviewAssets": "Review Data Assets",
+      "manageEntitlements": "Manage Entitlements",
+      "catalogCommander": "Catalog Commander",
+      "settings": "Settings"
+    }
+  },
+  "recentActivity": {
+    "title": "Recent Activity",
+    "loading": "Loading recent activity...",
+    "error": "Failed to load recent activity",
+    "noActivity": "No recent activity.",
+    "entityLabel": "Entity:",
+    "actionLabel": "Action:",
+    "userLabel": "User:",
+    "timeLabel": "Time:",
+    "iriLabel": "Iri:",
+    "linkIdLabel": "Link Id:",
+    "openButton": "Open",
+    "openDetails": "Open details",
+    "noDetails": "No details available",
+    "by": "by",
+    "at": "at"
+  },
+  "discoverySection": {
+    "title": "Discovery",
+    "dataDomains": "Data Domains",
+    "exactMatchOnly": "Exact Matches Only",
+    "allDomains": "All Domains",
+    "clearFilter": "Clear domain filter",
+    "selectDomain": "Select a domain to view its hierarchy and filter products.",
+    "popularProducts": "Popular Data Products",
+    "loading": "Loading products...",
+    "error": "Failed to load data products",
+    "noProducts": "No data products found.",
+    "domain": "Domain",
+    "owner": "Owner",
+    "unknown": "Unknown",
+    "status": "N/A",
+    "untitled": "Untitled",
+    "info": "Info",
+    "manage": "Manage",
+    "mySubscriptions": "My Subscriptions",
+    "subscribe": "Subscribe",
+    "subscribed": "Subscribed",
+    "unknownProduct": "Unknown product",
+    "viewAllSubscribed": "View all subscribed"
+  },
+  "discoveryDomainGraph": {
+    "unavailable": "The domain hierarchy is not available for your role.",
+    "error": "Failed to load the domain hierarchy"
+  },
+  "dataCurationSection": {
+    "title": "Data Curation",
+    "createDataProduct": {
+      "title": "Create Data Product",
+      "description": "Use the wizard to define a new data product.",
+      "button": "Open"
+    },
+    "defineDataContract": {
+      "title": "Define Data Contract",
+      "description": "Create or update a technical contract.",
+      "button": "Open"
+    },
+    "createDataset": {
+      "title": "Create Dataset",
+      "description": "Manage datasets for matching and mastering.",
+      "button": "Open"
+    },
+    "createSchema": {
+      "title": "Create Schema",
+      "description": "Create or manage schemas and permissions.",
+      "openButton": "Open",
+      "createButton": "Create"
+    },
+    "createCatalog": {
+      "title": "Create Catalog",
+      "description": "Provision catalogs and manage access.",
+      "openButton": "Open",
+      "createButton": "Create"
+    }
+  },
+  "requiredActionsSection": {
+    "title": "Required Actions",
+    "pendingNotifications": "Pending Notifications",
+    "loading": "Loading...",
+    "noActions": "No pending actions.",
+    "openButton": "Open",
+    "markReadButton": "Mark read",
+    "readLabel": "Read",
+    "alertMessage": "This list shows only action-required notifications assigned to your role(s).",
+    "loadError": "Failed to load approvals",
+    "unknownUser": "Unknown user",
+    "unknownRole": "Unknown role",
+    "approvalRequest": "Approval request",
+    "badges": {
+      "roleRequest": "Role Request",
+      "contract": "Contract",
+      "product": "Product",
+      "approval": "Approval"
+    },
+    "table": {
+      "type": "Type",
+      "requesterName": "Requester / Name",
+      "roleStatusReason": "Role / Status / Reason",
+      "date": "Date",
+      "actions": "Actions"
+    },
+    "approveDenyRequest": "Approve/Deny request",
+    "approveDenyWorkflow": "Approve/Deny workflow request"
+  },
+  "marketplace": {
+    "welcome": "Hello",
+    "welcomeWithName": "Hello, {{name}}",
+    "tagline": "Welcome to the Data Marketplace. Discover, understand, and subscribe to data products and datasets.",
+    "searchPlaceholder": "What can we help you find today?",
+    "searchDatasetsPlaceholder": "Search datasets by name, path, or contract...",
+    "browseAssetType": "Browse:",
+    "assetTypes": {
+      "products": "Data Products",
+      "datasets": "Datasets"
+    },
+    "browseDataDomains": "Browse Data Domains",
+    "allDomains": "All Domains",
+    "loadingDomains": "Loading domains...",
+    "tabs": {
+      "explore": "Explore Data",
+      "subscriptions": "My Data"
+    },
+    "products": {
+      "available": "{{count}} product available",
+      "available_other": "{{count}} products available",
+      "subscribed": "{{count}} subscribed product",
+      "subscribed_other": "{{count}} subscribed products",
+      "noProducts": "No data products found.",
+      "adjustFilters": "Try adjusting your search or filter.",
+      "noSubscriptions": "You haven't subscribed to any data products yet.",
+      "browseToSubscribe": "Browse the Explore tab to find products to subscribe to.",
+      "exploreProducts": "Explore Data Products",
+      "owner": "Owner",
+      "unknown": "Unknown",
+      "unknownProduct": "Unknown product",
+      "untitled": "Untitled"
+    },
+    "datasets": {
+      "available": "{{count}} dataset available",
+      "available_other": "{{count}} datasets available",
+      "subscribed": "{{count}} subscribed dataset",
+      "subscribed_other": "{{count}} subscribed datasets",
+      "noDatasets": "No datasets found.",
+      "adjustFilters": "Try adjusting your search.",
+      "noSubscriptions": "You haven't subscribed to any datasets yet.",
+      "browseToSubscribe": "Browse the Explore tab to find datasets to subscribe to.",
+      "exploreDatasets": "Explore Datasets",
+      "owner": "Owner"
+    },
+    "modeToggle": {
+      "marketplace": "Marketplace",
+      "management": "Management"
+    },
+    "domainView": {
+      "pills": "List",
+      "graph": "Graph"
+    },
+    "details": {
+      "status": "Status",
+      "publishedTo": "Published to",
+      "statusLabels": {
+        "sandbox": "Sandbox",
+        "draft": "Draft",
+        "proposed": "Proposed",
+        "active": "Active",
+        "deprecated": "Retiring",
+        "retired": "Retired",
+        "under_review": "Under review",
+        "approved": "Approved"
+      },
+      "scopes": {
+        "domain": "Domain",
+        "organization": "Organization",
+        "external": "External"
+      }
+    },
+    "filters": {
+      "activeDomains": "Filtered by:",
+      "removeDomain": "Remove {{name}} from the filter",
+      "focusNotFiltering": "{{name}} is shown in the graph but is not filtering. Click a node to filter by it.",
+      "noDomainFilter": "Showing products from all domains. Click a domain in the graph to filter.",
+      "advanced": "Advanced filters"
+    },
+    "graph": {
+      "rootDomain": "Top-level domain"
+    },
+    "trust": {
+      "retiring": "Retiring",
+      "preview": "Preview",
+      "retiringUseInstead": "Retiring, use {{name}} instead",
+      "retiringNoReplacement": "Retiring, no replacement named"
+    },
+    "search": {
+      "error": "Search is unavailable right now.",
+      "clear": "Clear search",
+      "searchAllDomains": "Search all domains"
+    },
+    "exactMatchOnly": "Exact match only",
+    "selectDomainForGraph": "Select a domain to view its hierarchy.",
+    "domainInfo": {
+      "parentDomain": "Parent",
+      "childDomains": "{{count}} child domain",
+      "childDomains_other": "{{count}} child domains"
+    },
+    "tilesPerRow": {
+      "placeholder": "Tiles",
+      "one": "1 per row",
+      "two": "2 per row",
+      "three": "3 per row",
+      "four": "4 per row"
+    },
+    "scopeFilter": {
+      "placeholder": "Scope",
+      "all": "All Scopes"
+    },
+    "openInDetails": "Open in details view",
+    "loadError": "Failed to load products"
+  },
+  "myProducts": {
+    "title": "My Products",
+    "description": "Data products you have subscribed to.",
+    "loading": "Loading your products...",
+    "empty": "You haven't subscribed to any data products yet.",
+    "browseMarketplace": "Browse Marketplace"
+  },
+  "myRequests": {
+    "title": "My Requests",
+    "description": "Requests you have created that require approval (including access and subscriptions).",
+    "loading": "Loading your requests...",
+    "empty": "You have not created any requests.",
+    "entity": "Entity",
+    "type": "Type",
+    "status": "Status",
+    "requestedAt": "Requested",
+    "handledAt": "Resolved",
+    "cancel": "Cancel",
+    "cancelSuccess": "Request cancelled",
+    "statusPending": "Pending",
+    "statusApproved": "Approved",
+    "statusDenied": "Denied",
+    "statusCancelled": "Cancelled",
+    "statusExpired": "Expired",
+    "statusInProgress": "In progress",
+    "statusCompleted": "Completed",
+    "statusAbandoned": "Abandoned",
+    "typeAccess": "Access",
+    "typeSubscription": "Subscription",
+    "typeApproval": "Approval",
+    "entityType": "Entity type",
+    "name": "Name",
+    "entityTypeDataProduct": "Data product",
+    "entityTypeDataset": "Dataset",
+    "entityTypeDataContract": "Data contract"
+  }
+}
